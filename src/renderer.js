@@ -22,6 +22,8 @@ import { CHALLENGE_COLORS } from './ghost-challenge.js';
 import { createEntryCameraPlan, entryCameraForProgress, entryMeshOcclusion } from './entry-cameras.js';
 import { addBeijingGreatWall } from './beijing-great-wall.js';
 import { addGT, GT_GLSL } from './gt-car.js';
+import { BEIJING_SCENE_GLSL, BEIJING_SKY_GLSL, uploadBeijingLighting } from './beijing-night.js';
+import { addBeijingBoulevard, beijingFixtures } from './beijing-boulevard.js';
 import { GT_ROAD_GLSL } from './gt-road.js';
 import { HOLOGRAM_MATERIALS, HOLOGRAM_FRAGMENT } from './hologram-theme.js';
 import { AURORA_SKY } from './aurora-sky.js';
@@ -211,6 +213,7 @@ ${COLOR_THEME_GLSL}
 ${HOLOGRAM_FRAGMENT}
 ${GT_GLSL}
 ${GT_ROAD_GLSL}
+${BEIJING_SCENE_GLSL}
 void main() {
   vec3 n = normalize(vNormal);
   float surfaceMode = floor((vEmission + .001) / 4.0);
@@ -261,6 +264,8 @@ void main() {
       color += mix(uAccent,uRimLight,smoothstep(.58,.92,emission)) * emission * 1.18;
     }
   }
+  if (uColorTheme>.5 && uColorTheme<1.5 && vColor.a>.999 && uEffect<.5)
+    color = beijingScene(color,vColor.rgb,n,surfaceMode,emission,eyeDistance);
   float fog = smoothstep(uFogRange.x,uFogRange.y,eyeDistance);
   color = mix(color, uFog, fog*uFogRange.z);
   float opacity=vColor.a;
@@ -295,6 +300,7 @@ uniform float uAuroraPhase;
 uniform vec3 uAccent;
 ${COLOR_THEME_GLSL}
 ${AURORA_SKY}
+${BEIJING_SKY_GLSL}
 void main(){
   vec3 gradient = mix(uHorizon,uZenith,pow(clamp(vUV.y,0.0,1.0),0.7));
   // Gentle repeating parallax keeps the painted horizon stable through corners.
@@ -313,6 +319,7 @@ void main(){
   vec3 sky=themeColor(auroraSky(vUV,uHeading,uAspect,uMagic,uAuroraPhase),uColorTheme);
   float haze=1.-smoothstep(.44,1.,vUV.y);
   sky=sky*1.12+(vec3(.019,.027,.075)+uAccent*(.03+.35*haze*haze))*(1.-uMagic*.73);
+  if(uColorTheme>.5 && uColorTheme<1.5) sky=beijingSky(sky,vUV);
   gl_FragColor=vec4(sky,1.);
 }`;
 
@@ -1103,14 +1110,15 @@ function buildWorld() {
       }
     }
   }
-  for(const lamp of roadsideLamps()) {
+  const lamps=roadsideLamps(),markers=cornerMarkers();
+  for(const lamp of lamps) {
     props.box(...lamp.mast.position,...lamp.mast.size,'#516976',lamp.angle);
     props.box(...lamp.arm.position,...lamp.arm.size,'#77969e',lamp.angle);
     props.box(...lamp.head.position,...lamp.head.size,'#5c7580',lamp.angle);
     props.box(...lamp.lens.position,...lamp.lens.size,'#ffdfa0',lamp.angle,.95);
   }
   // Road-side chevrons anticipate the technical corners instead of blind bends.
-  for(const q of cornerMarkers()) {
+  for(const q of markers) {
     const geometry=cornerMarkerGeometry(q);
     props.box(q.x,q.elevation+19,q.y,5,38,3,'#536d77');
     props.box(q.x,q.elevation+40,q.y,2,19,23,'#142a39',q.angle);
@@ -1120,19 +1128,21 @@ function buildWorld() {
   for(const side of [-1,1]) {
     const p=trackPoint(TRACK.startDistance,side*half);
     props.box(p.x,p.elevation+43+gantryRise/2,p.y,10,86+gantryRise,10,'#233b4c',p.angle);
-    props.box(p.x,p.elevation+45+gantryRise/2,p.y,11,64+gantryRise,11,side<0?'#53e4ec':'#ff70aa',p.angle,.6);
+    props.box(p.x,p.elevation+45+gantryRise/2,p.y,11,64+gantryRise,11,TRACK.theme==='beijing'?'#bc2821':side<0?'#53e4ec':'#ff70aa',p.angle,.6);
   }
   props.box(start.x,start.elevation+87+gantryRise,start.y,14,17,half*2+14,'#1b2d42',start.angle);
-  props.box(start.x-Math.cos(start.angle)*8,start.elevation+85+gantryRise,start.y-Math.sin(start.angle)*8,2,3,half*2,'#b6fff4',start.angle,.8);
+  props.box(start.x-Math.cos(start.angle)*8,start.elevation+85+gantryRise,start.y-Math.sin(start.angle)*8,2,3,half*2,TRACK.theme==='beijing'?'#ffcb6b':'#b6fff4',start.angle,.8);
   // Rung flags give the gantry a readable racing silhouette without text textures.
   for(let k=0;k<14;k++) {
     const p=trackPoint(TRACK.startDistance,-half+k*half*2/14+5);
     props.box(p.x,p.elevation+90+gantryRise,p.y,16,5,8,k%2?'#f0efe4':'#273b49',start.angle);
   }
+  const fixtures=TRACK.theme==='beijing'?beijingFixtures(lamps,markers):null;
+  if(fixtures)addBeijingBoulevard(props,fixtures,cityLandmarkPlacements());
   addTimingGates(props);
   const magic=new MeshBuilder(obstacles);
   addLondonMagicScenery(magic,londonMagicPlacements());
-  return { terrain, props, water, magic, obstacles };
+  return { terrain, props, water, magic, obstacles, fixtures };
 }
 
 /** Headless physics verification uses the exact production mesh-building path. */
@@ -1242,9 +1252,9 @@ export class RaceRenderer {
     this.posterMeshes=[];this.scoreboardCanvas=null;
     this.attributes={};this.uniforms={};
     for(const name of ['aPosition','aNormal','aColor','aEmission'])this.attributes[name]=gl.getAttribLocation(this.mainProgram,name);
-    for(const name of ['uViewProjection','uModel','uEye','uFog','uFogRange','uMagic','uSpellPositionA','uSpellPositionB','uSpellColorA','uSpellColorB','uLineOffset','uColorTheme','uHologramLine','uAccent','uRimLight','uCarPosition','uCarDirection','uWheel','uEffect'])this.uniforms[name]=gl.getUniformLocation(this.mainProgram,name);
+    for(const name of ['uViewProjection','uModel','uEye','uFog','uFogRange','uMagic','uSpellPositionA','uSpellPositionB','uSpellColorA','uSpellColorB','uLineOffset','uColorTheme','uHologramLine','uAccent','uRimLight','uCarPosition','uCarDirection','uWheel','uEffect','uBeijingLight'])this.uniforms[name]=gl.getUniformLocation(this.mainProgram,name);
     this.skyAttributes={position:gl.getAttribLocation(this.skyProgram,'aPosition')};this.skyUniforms={};
-    for(const name of ['uTextureA','uTextureB','uTextureC','uReadyA','uReadyB','uReadyC','uWeights','uHeading','uAspect','uZenith','uHorizon','uLondon','uMagic','uColorTheme','uAuroraPhase','uAccent'])this.skyUniforms[name]=gl.getUniformLocation(this.skyProgram,name);
+    for(const name of ['uTextureA','uTextureB','uTextureC','uReadyA','uReadyB','uReadyC','uWeights','uHeading','uAspect','uZenith','uHorizon','uLondon','uMagic','uColorTheme','uAuroraPhase','uAccent','uBeijingLens'])this.skyUniforms[name]=gl.getUniformLocation(this.skyProgram,name);
     this.skyBuffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,this.skyBuffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]),gl.STATIC_DRAW);
     const world=buildWorld();
     this.obstacles=world.obstacles;
@@ -1255,6 +1265,8 @@ export class RaceRenderer {
     this.trackId=TRACK.id;
     this.worldMatrix=identity();
     this.textures={};
+    this.beijingLight=null;
+    this.fixtures=world.fixtures;
     for(const [name,url] of Object.entries(this.sceneUrls))this._loadTexture(name,url);
     this._buildPosters();
     this._buildMagicActors();
@@ -1281,6 +1293,7 @@ export class RaceRenderer {
     this.auroraPhase=0;
     this.setEntryProgress(null);
     const gl=this.gl,world=buildWorld();
+    this.fixtures=world.fixtures;
     for(const [key,builder] of Object.entries({terrain:world.terrain,road:buildRoad(),water:world.water,props:world.props,magic:world.magic})) {
       const previous=this.meshes[key];this.meshes[key]=key==='magic'&&!builder.data.length?{count:0}:upload(gl,builder);if(previous?.buffer)gl.deleteBuffer?.(previous.buffer);
     }
@@ -1467,10 +1480,14 @@ export class RaceRenderer {
     gl.uniform1f(u.uColorTheme,colorThemeIndex);
     gl.uniform3fv(u.uAccent,accent);
     gl.uniform1f(u.uAuroraPhase,this.auroraPhase);
+    if(TRACK.theme==='beijing'){
+      const [x,y,z]=camera.target.map((p,i)=>p-camera.eye[i]);
+      gl.uniform3fv(u.uBeijingLens,[Math.atan2(y,Math.hypot(x,z)),Math.tan(camera.fov/2),Math.atan2(z,x)]);
+    }
     gl.uniform1f(u.uHeading,camera.angle);gl.uniform1f(u.uAspect,aspect);gl.uniform3fv(u.uZenith,color('zenith'));gl.uniform3fv(u.uHorizon,color('horizon'));
     gl.drawArrays(gl.TRIANGLES,0,6);gl.disableVertexAttribArray(this.skyAttributes.position);
     gl.depthMask(true);gl.enable(gl.DEPTH_TEST);gl.useProgram(this.mainProgram);
-    this.activeMagic=magic;this.activeFog=color('fog').map((v,i)=>v+accent[i]*.14*(1-magic));gl.uniform3fv(this.uniforms.uFog,this.activeFog);
+    this.activeMagic=magic;this.activeFog=TRACK.theme==='beijing'?[.198,.107,.176]:color('fog').map((v,i)=>v+accent[i]*.14*(1-magic));gl.uniform3fv(this.uniforms.uFog,this.activeFog);
     gl.uniform3fv(this.uniforms.uAccent,accent);
     gl.uniform3fv(this.uniforms.uRimLight,rim);
     gl.uniform1f(this.uniforms.uColorTheme,colorThemeIndex);
@@ -1516,6 +1533,14 @@ export class RaceRenderer {
       }
       const skyPosition=entering?{x:camera.eye[0],y:camera.eye[2],elevation:camera.eye[1]}:car;
       this._sky(camera,sceneWeights(skyPosition.x,skyPosition.y),aspect,londonMagicBlend(skyPosition));
+      // Sky samplers have finished. Reuse unit zero for the static ground
+      // lighting on the opaque scene, including the second viewport.
+      if(this.fixtures){
+        gl.activeTexture(gl.TEXTURE0);
+        if(!this.beijingLight)this.beijingLight=uploadBeijingLighting(gl,sceneryPlacements(),cityLandmarkPlacements(),this.fixtures);
+        else gl.bindTexture(gl.TEXTURE_2D,this.beijingLight);
+        gl.uniform1i(this.uniforms.uBeijingLight,0);
+      }
       const viewProjection=multiply(perspective(camera.fov,aspect),lookAt(camera.eye,camera.target));
       gl.uniformMatrix4fv(this.uniforms.uViewProjection,false,viewProjection);
       gl.uniform3fv(this.uniforms.uEye,camera.eye);

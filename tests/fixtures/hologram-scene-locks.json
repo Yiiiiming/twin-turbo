@@ -215,8 +215,8 @@
         "sha256": "199143273f2613887e2bccdc6e300b7407fc53a4193bb881f09f78a2857d3b31"
       },
       "landmarkVertices": [
-        60120,
-        574392
+        70854,
+        536835
       ],
       "meshes": {
         "terrain": {
@@ -241,11 +241,11 @@
           "rgba": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
         },
         "props": {
-          "vertices": 683256,
+          "vertices": 698205,
           "stride": 11,
-          "positions": "acc6c78fb4077d3da1b93461a3ae724276b5803d40f711abff377123b81555db",
-          "normals": "920ee36b76a5090e15e4fd6b95c0d55a88ca14c33d639c3cb3b9e3e4a2cac11f",
-          "rgba": "50a8d583eec94d30df752d2acc1fee9abd43af12ac9b8803659dbc2c265127de"
+          "positions": "a0fe05268f034d77aa776f320e4e7ce0853d42a3531a28543640b08b9f58eb48",
+          "normals": "1cd684cdea78b8f28c6adbc988420f331f32f8d645a81633dcd6c25cb566fd81",
+          "rgba": "b6a3dd7c1670499f1b9ad885bdc79356463714ab73a10d6b6d426ef47e4f7bad"
         },
         "magic": {
           "vertices": 0
@@ -1360,6 +1360,12 @@
       "track": "all 12 tracks",
       "request": "把我的赛车啥的搞精细精美一点不要颗粒感这么强了呗 … 把这个改动apply到所有地图",
       "change": "Replace only the two player cars and two initial ghost meshes with GT bodywork and simpler transparent silhouettes. World geometry, road geometry and obstacles are unchanged."
+    },
+    {
+      "date": "2026-12-13",
+      "track": "coast-beijing",
+      "request": "北京完全重新建一遍 精致一点！",
+      "change": "Rebuild the 23 named models, Great Wall, surrounding blocks, lanterns and starting canopy. Only the Beijing prop mesh and named vertex range change. All obstacles and road data remain identical."
     }
   ]
 }

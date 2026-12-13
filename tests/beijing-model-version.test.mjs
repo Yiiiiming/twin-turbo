@@ -7,43 +7,43 @@ import { addCityLandmark, cityLandmarkPlacements } from '../src/city-scenery.js'
 // Accepted source: twin-turbo-beijing-plus20-release-20261012, published as
 // commit 81ed7d6fb06b5285d651480b45d0975ecbfbaf01. Its release manifest pins
 // beijing-city-landmarks.js to Git blob f38b39fe91d25b98dd9cabb0f00a0c913cfa3526.
-// These fingerprints were measured from that snapshot's production
-// addCityLandmark entry point, NOT generated from the current model factory.
+// 2026-12-13: “北京完全重新建一遍 精致一点！” supersedes those visual
+// fingerprints. Reviewed 23 production models, including the drive-through
+// stadium. The route and the separate collision fingerprints stay frozen.
 // Preserve command order and round numeric arguments to six decimal places.
 // There is deliberately no automatic baseline-update mode. An intentional
 // model revision needs explicit review of the new geometry and its baseline.
 const ACCEPTED_MODELS = [
-  ['temple-of-heaven', 4084, 'fa8e963aab3c3ff7c6322b29dd16dc1b203f81d189def265c12e30fdafba8df5'],
-  ['palace-gate', 1736, 'e9acac5a060e5f544a0bd49406edddbab291d0256999b9d50dbb0ff4be54d0a2'],
-  ['beijing-paifang', 2982, '7aae97e36c3817b321d97a5b04b34b584f5adba15a7ec21fcd4432a724babdcc'],
+  ['temple-of-heaven', 3053, '0ae8f64d1dc2c6a9e22aab5d1cad9ccd74e32d9a4a3dedcaf75e9054ace4770a'],
+  ['palace-gate', 4131, '85e283f6488bfd79d95ad4176c5f61477821ef25ec9df9c737549864b7b31857'],
+  ['beijing-paifang', 2524, '439979909ee1f0e259c18a45590237cb3939e5b2103851cd4671dae7934bf6cb'],
   // 2026-10-20: explicitly requested mandatory drive-through stadium; reviewed
   // hollow bowl, red seats, steel shell, two open portals and solid infield rail.
   // 2026-10-20: user requested a more finished stadium interior and missing
   // football goals. Adds two open physical goals/nets, pitch markings, seat
   // backs, recessed stair entrances, railings, dugouts and a match scoreboard.
-  // Route, portals and all other accepted landmark fingerprints are preserved.
-  ['beijing-birds-nest', 5344, '4fcb05f130300b685e9f3b6e9a2b18eafdb01233b23bb9aafb1904c500dbf356'],
-  ['beijing-water-cube', 1768, '2a2fd631d00aa1fc2ef430cf1ea03b6d36f3e391da442a20269b9844d483640e'],
-  ['beijing-ncpa', 1535, '85a295ecef9bb4463aee10883f1108899d1c79beaaa206532ff5c3c9dc67ba46'],
-  ['beijing-cctv', 406, '90c82e8208576867bbc89eb1252de82a6296cb3ea38cee487ef08a0cc6a192ab'],
-  ['beijing-china-zun', 4012, '52e8206d61e18854b5e11175dd2274a23133e991e7182dd6dc9a1a1ae6d7b6db'],
-  ['beijing-beihai-dagoba', 1414, '36c3fd770d8e85eb04975dec60974d8095588d7ce9061046a52bf0c44b5573f9'],
-  ['beijing-fragrant-tower', 610, '0aef5c543d465c70429a8cce7f6ae62d0660244cfef3598123757455f53f87c9'],
-  // 2026-10-12 user-requested water-flicker fix: only the water box center
-  // moves from y=7.5 to y=8.5; all other 572 accepted draw calls are unchanged.
-  ['beijing-seventeen-arch', 573, 'f534ad1dc4fe47d5edc38adbc847316febfc38738819b7958ee5974756ddc548'],
-  ['beijing-drum-tower', 2122, '2dbdc794bad1395e3d02cc1d509a81ee5a868669ad3ec4b2da03b08210eaf383'],
-  ['beijing-bell-tower', 1420, '64d6d74a723e2c8039e3c61cfbeb826ffeaca2913b4974ab7b3486c315a7fd8f'],
-  ['beijing-zhengyangmen', 1456, 'a9ad8b835b298a167de0a20b6347a819dcfc390a278b7fea3608a2b940036d67'],
-  ['beijing-jingshan', 1264, '00738b9cd67258975d46a76864aed4198cccfcca58a3fca21c21c01a80def950'],
-  ['beijing-yonghe', 4088, '1c60b6f763b4a14b86e971db54d3e0f212bc59bff66c1804d4dbedc66597299c'],
-  ['beijing-confucius', 921, 'aa7d3fc4d8a76fc049c79baa5f3a415609389496f7f22f844fba1e7f1d2abc20'],
-  ['beijing-national-museum', 234, '9e070c914c69372702a322baf3bbdbfcdf13d4e7216eb0abc2a8015ec1f7a0af'],
-  ['beijing-railway-station', 2259, 'a65b99052a1880364909579b7237b68de44becacbc06fd789d58991e42605c61'],
-  ['beijing-exhibition-center', 831, '90a001f93366af363a3c028da1773e1014532041608e3a7a68aee1d78943d0bf'],
-  ['beijing-miaoying', 1396, 'a0dda2f200a0bb0157f88efd17cbc51e030a9a4c1fc32fd276388be2560c4889'],
-  ['beijing-capital-museum', 886, 'bd67b3c38ce4e572af959d7708ec6b5db2b86707ffa0a8bcaa7896fb1c4fd82b'],
-  ['beijing-planetarium', 1208, 'bfdab398ec810cf3b689f8cd4d9e22088d2138fad8cc70dd62cd59f0c2b7f6e7'],
+  // The 2026-12-13 stadium retains those features and adds the illuminated shell.
+  ['beijing-birds-nest', 5381, 'b924b0d9574949219dd7deff2714f90851eb5a89ce355044e335eca2dd57d502'],
+  ['beijing-water-cube', 2250, '969b2b8249f51773f6c950cbc064565bf728985a611664a5cca0c8c96f61f574'],
+  ['beijing-ncpa', 1679, '581484901045e301f6d776c1f48e2e1c0c2295f350b3b90b63eab3f01e4f1715'],
+  ['beijing-cctv', 795, 'c3ef8478ec7289cff4737b0d7822c6367a1239e5cc5fb07c9e93c8d187fdf0af'],
+  ['beijing-china-zun', 2741, '384050429082aedd7dd3bf2c9c414f2b9feef0992f87220bb0e7f1fbc3823301'],
+  ['beijing-beihai-dagoba', 1538, 'f7160e25b918712bf2e5e989269bb10431a2848aca0579eddd2c7e6782c4951f'],
+  ['beijing-fragrant-tower', 799, 'be5fbf76276c8ebf91b643aca2bc99cb89e5fa4cf47e529e7e02fb6a70963071'],
+  // Retain the October water clearance under the revised bridge and reflections.
+  ['beijing-seventeen-arch', 1355, 'f921937da5212e787cb319d40be14e5514ed836d72c9a8aa67923fae47f97a09'],
+  ['beijing-drum-tower', 2924, '725a0ae8cb095dd59d9da64d8acea7c4a19658c779090417a06104322148ab00'],
+  ['beijing-bell-tower', 1806, '53a6d750f00e00c96af483313dd7f8733e57a19bd6e4f9cfd0c0a308dbb06694'],
+  ['beijing-zhengyangmen', 2298, 'a89fda2bda5d748f8f5703137761b8667b61c8556afa91864ccd3540d29a4fcd'],
+  ['beijing-jingshan', 1382, '78f4aafde8e533dabe06e475672263f0abeca6b3ba879c140d80b11401e5f8af'],
+  ['beijing-yonghe', 4063, '396d1e94ba53e6550309e548e25069f13860d102d8ccf57926e52b1dbf5f1451'],
+  ['beijing-confucius', 1533, '02f686a03293d926bc3b20cce2860d38c4fcc824224b8c63330d99bbf993495a'],
+  ['beijing-national-museum', 550, 'f56b762df8203293ca9fe881c6758fb0a6172250a66ff49403ad0106141cdaad'],
+  ['beijing-railway-station', 1306, '2665782fa033063001a4ad383a82ccce4440bd729ed6d87aa45a3401fb1aab88'],
+  ['beijing-exhibition-center', 778, '603ac44f3788ff9335ac9e6c2bc2daa1a157392bc2ac532c7ecc92aaa72c1813'],
+  ['beijing-miaoying', 1520, 'c3aa85a30df074c21591a67e0a5c318e7a096511c81e3b5734934bd33718a35f'],
+  ['beijing-capital-museum', 1094, '2350d16b8e3ae60a58b3bdc164e022722ada6971c353ebddafffcf6de7c00501'],
+  ['beijing-planetarium', 922, '3dd4df10cd806b93c836d8fd4a566560ceae6768bd9e01f008309826bcadd272'],
 ];
 
 function normalize(value) {

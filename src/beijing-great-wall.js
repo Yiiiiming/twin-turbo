@@ -101,9 +101,15 @@ function ridge(mesh,segment){
   const {a,b,index}=segment;
   const profile=[[-96,0],[-63,.27],[-29,.84],[0,1],[29,.84],[63,.27],[96,0]];
   const p=(node,c)=>[node.x+node.nx*c[0],Math.max(0,node.base*c[1]),node.z+node.nz*c[0]];
+  // Each face grades from blue spruce in the ravines to jade at the crest.
+  // Long runs of one tone keep the distant hills legible at racing speed.
+  const shades=['#163841','#1b3f46','#234b4c','#2b5351','#395c55','#4a655a'];
+  const rise=Math.sin(index*.37)+.6*Math.sin(index*.91);
   for(let i=0;i<profile.length-1;i++){
-    const color=['#666f51','#73805a','#859066','#798561','#697750','#586748'][(i+index%2)%6];
-    mesh.quad(p(a,profile[i]),p(a,profile[i+1]),p(b,profile[i+1]),p(b,profile[i]),color);
+    const level=Math.min(i,5-i)*2,lit=rise>.25?1:0;
+    const l=p(a,profile[i]),r=p(a,profile[i+1]),u=p(b,profile[i+1]),v=p(b,profile[i]);
+    mesh.triangle(l,r,u,shades[level+lit]);
+    mesh.triangle(l,u,v,shades[level+(rise>-.5?1:0)]);
   }
   // Layered boxes remain inside the visible ridge cross-section. They do not
   // turn the sloping hillside into a wide, invisible vertical collision wall.
@@ -120,86 +126,124 @@ function stonePrism(mesh,item,x,y,z,w,h,d,color,faces=[0,1,2,3,4,5]){
   for(const face of faces)mesh.quad(...indices[face].map(i=>v[i]),color);
   if(mesh.colliders){const p=local(item,x,y,z);mesh.colliders.push({id:`beijing-wall-${mesh.colliders.length}`,type:'box',x:p[0],y:p[2],halfWidth:w/2,halfDepth:d/2,angle:item.angle,minHeight:y-h/2,maxHeight:y+h/2});}
 }
+const gilt='#ffb866';
+// A soft, fixed pool on the masonry, baked into the existing vertex stream.
+// Its perimeter matches the wall exactly. The CPU geometry path sees the
+// same four triangles without a texture, transparency or another draw pass.
+function uplight(mesh,item,z,halfWidth,bottom,top,stone){
+  const normal=[-Math.sin(item.angle)*Math.sign(z),0,Math.cos(item.angle)*Math.sign(z)];
+  const rim=[[-halfWidth,bottom],[halfWidth,bottom],[halfWidth,top],[-halfWidth,top]].map(([x,y])=>local(item,x,y,z));
+  if(z<0)rim.reverse();
+  const center=local(item,0,bottom+(top-bottom)*.26,z);
+  for(let i=0;i<4;i++){
+    const a=rim[i],b=rim[(i+1)%4];
+    if(mesh.vertex){
+      mesh.vertex(a,normal,stone);
+      mesh.vertex(b,normal,stone);
+      mesh.vertex(center,normal,'#f79a50',.59);
+    }else mesh.triangle(a,b,center,stone);
+  }
+}
 function curtainWall(mesh,segment){
   const {base,length,index}=segment,top=base+58;
+  const stone=['#524253','#5d4853','#64515a','#574554'][Math.floor(index/3)%4];
   // Adjacent stone spans join below the parapets; their buried bottoms and
   // internal end faces need no triangles. Collision still uses the exact solid.
-  stonePrism(mesh,segment,0,top/2,0,length+1.6,top,43,index%4===0?'#82887e':'#92968b',[0,1,4,...(segment.cutBefore?[2]:[]),...(segment.cutAfter?[3]:[])]);
-  for(const side of[-1,1])stonePrism(mesh,segment,0,top+7,side*19,length+1.7,14,6,'#a5a89a',[0,1,4]);
+  stonePrism(mesh,segment,0,top/2,0,length+1.6,top,43,stone,[0,1,4,...(segment.cutBefore?[2]:[]),...(segment.cutAfter?[3]:[])]);
+  for(const side of[-1,1])stonePrism(mesh,segment,0,top+7,side*19,length+1.7,14,6,'#8e6258',[0,1,4]);
   detail(mesh,()=>{
-    mesh.quad(local(segment,-length/2,top+.8,-16),local(segment,-length/2,top+.8,16),local(segment,length/2,top+.8,16),local(segment,length/2,top+.8,-16),'#b5b5a4');
+    mesh.quad(local(segment,-length/2,top+.8,-16),local(segment,-length/2,top+.8,16),local(segment,length/2,top+.8,16),local(segment,length/2,top+.8,-16),'#9b7765');
     for(const side of[-1,1]){
-      const z=side*21.56;
-      // Flat inset masonry joints, kept to large legible courses rather than
-      // expensive tiny box bricks that shimmer at normal racing distance.
-      for(let row=0;row<4;row++){
-        const h=top-10-row*11;
-        mesh.quad(local(segment,-length/2,h,z),local(segment,length/2,h,z),local(segment,length/2,h+.9,z),local(segment,-length/2,h+.9,z),'#737e75');
-        if(row%2===index%2){const x=row%2?length*.23:-length*.23;
-          mesh.quad(local(segment,x,h,z),local(segment,x+.9,h,z),local(segment,x+.9,h+10.1,z),local(segment,x,h+10.1,z),'#798177');
-        }
-      }
+      const course=(half,y,h,d,color,light=0)=>{
+        const x=side*half,z=side*d;
+        mesh.quad(local(segment,-x,y,z),local(segment,x,y,z),local(segment,x,y+h,z),local(segment,-x,y+h,z),color,light);
+      };
+      uplight(mesh,segment,side*21.83,length*.44,base-7,top-4,stone);
+      course(4,base+8,2.5,22.24,gilt,.63);
+      course(length/2,top-4,4,22.05,'#352e42');
+      course(length/2,top+11.6,2.4,22.37,'#e6a567',.39);
+      course(2.1,top+16,8,22.86,'#33263b');
     }
   });
   for(const side of[-1,1]){
-    stonePrism(mesh,segment,0,top+21,side*19,18,14,7,'#aaac9e',[0,1,2,3,4]);
-    detail(mesh,()=>mesh.quad(local(segment,-10,top+28.2,side*19-5),local(segment,-10,top+28.2,side*19+5),local(segment,10,top+28.2,side*19+5),local(segment,10,top+28.2,side*19-5),'#c3c4b0'));
+    stonePrism(mesh,segment,0,top+21,side*19,18,14,7,'#936958',[0,1,2,3,4]);
+    detail(mesh,()=>mesh.quad(local(segment,-10,top+28.2,side*19-5),local(segment,-10,top+28.2,side*19+5),local(segment,10,top+28.2,side*19+5),local(segment,10,top+28.2,side*19-5),'#e1b98b',.26));
   }
 }
 function watchtower(mesh,item){
   const {base,width:w,height:h,index}=item,depth=68,top=base+h;
-  box(mesh,item,0,base+3,0,w+10,6,depth+10,'#737e75');
-  box(mesh,item,0,base+h/2,0,w,h,depth,index%2?'#999e90':'#92988b');
-  box(mesh,item,0,top-3,0,w+7,6,depth+7,'#c1c1ac');
-  const rows=6;
+  const stone=index%2?'#76606a':'#865d5d';
+  box(mesh,item,0,base+3,0,w+10,6,depth+10,'#64515a');
+  box(mesh,item,0,base+h/2,0,w,h,depth,stone);
+  box(mesh,item,0,top-3,0,w+7,6,depth+7,'#b38973');
   detail(mesh,()=>{
-    for(let row=0;row<rows;row++)for(const side of[-1,1]){
-      const y=base+10+row*9;
-      mesh.quad(local(item,-w/2,y,side*(depth/2+.3)),local(item,w/2,y,side*(depth/2+.3)),local(item,w/2,y+.8,side*(depth/2+.3)),local(item,-w/2,y+.8,side*(depth/2+.3)),'#717d75');
-      mesh.quad(local(item,side*(w/2+.3),y,-depth/2),local(item,side*(w/2+.3),y,depth/2),local(item,side*(w/2+.3),y+.8,depth/2),local(item,side*(w/2+.3),y+.8,-depth/2),'#717d75');
-    }
-    // Recessed arched embrasures on every face, with cut-stone arch rings.
+    // Splayed stone arches, amber paper and timber mullions. The bright
+    // central bay and two lower-lit side bays remain distinct from the road.
     for(let face=0;face<4;face++){
-      const frame={...item,angle:item.angle+face*Math.PI/2},front=-(face%2?w:depth)/2-.6;
+      const frame={...item,angle:item.angle+face*Math.PI/2},front=-(face%2?w:depth)/2,span=face%2?depth:w;
+      const panel=(x,y,offset,width,height,color,light=0)=>{
+        const p=(u,v)=>local(frame,x+u*width/2,y+v*height,front-offset);
+        mesh.quad(p(-1,0),p(-1,1),p(1,1),p(1,0),color,light);
+      };
+      uplight(mesh,frame,front-.4,span*.46,base+6,top-39,stone);
+      panel(0,top-42,.9,span,3,'#48354a');
+      panel(0,top-10,.9,span,4,'#4a3040');
+      panel(0,top-5,3.91,span+7,2.4,gilt,.63);
       for(const x of[-19,0,19]){
-        mesh.quad(local(frame,x-5,base+h-36.5,front-.7),local(frame,x+5,base+h-36.5,front-.7),local(frame,x+5,base+h-19.5,front-.7),local(frame,x-5,base+h-19.5,front-.7),'#38433f');
-        const cy=base+h-20;
-        for(let step=0;step<8;step++){
-          const a=step/8*Math.PI,b=(step+1)/8*Math.PI;
-          mesh.triangle(local(frame,x,cy,front-.15),local(frame,x+Math.cos(a)*5,cy+Math.sin(a)*5,front-.15),local(frame,x+Math.cos(b)*5,cy+Math.sin(b)*5,front-.15),'#38433f');
-          mesh.quad(local(frame,x+Math.cos(a)*5,cy+Math.sin(a)*5,front-.25),local(frame,x+Math.cos(a)*7,cy+Math.sin(a)*7,front-.25),local(frame,x+Math.cos(b)*7,cy+Math.sin(b)*7,front-.25),local(frame,x+Math.cos(b)*5,cy+Math.sin(b)*5,front-.25),'#c1c1af');
+        const tint=x?'#ffae52':'#ffdc89',glow=x ? .82 : .95,cy=top-20;
+        panel(x,top-36,.46,14,16,'#452334');
+        panel(x,top-36,.84,10,16,tint,glow);
+        const arch=(r,step)=>local(frame,x+Math.cos(step*Math.PI/6)*r,cy+Math.sin(step*Math.PI/6)*r,front-.84);
+        for(let i=0;i<6;i++){
+          mesh.triangle(local(frame,x,cy,front-.84),arch(5,i+1),arch(5,i),tint,glow);
+          mesh.quad(arch(5,i),arch(5,i+1),arch(7,i+1),arch(7,i),i%2?'#c59168':'#ae7659');
         }
-        mesh.quad(local(frame,x-6.5,base+h-38,front-.7),local(frame,x+6.5,base+h-38,front-.7),local(frame,x+6.5,base+h-36,front-.7),local(frame,x-6.5,base+h-36,front-.7),'#c1c1af');
+        panel(x,top-36,1.25,1.4,19,'#864632');
+        panel(x,cy-1,1.6,10,1.4,'#864632');
+        panel(x,top-38,1.65,15,2,'#e8b282',.32);
       }
     }
   });
   if(item.kind==='roof-watchtower'){
-    // A minority have tiled guard pavilions: two shallow eaves and a ridge.
+    // Glazed tile, bronze verge caps and a pool of light below the eaves.
     detail(mesh,()=>{
-      const y=top+8;
-      for(const side of[-1,1])for(let step=0;step<5;step++){
-        const a=step/5,b=(step+1)/5,front=t=>side*(depth/2+7)*(1-t),up=t=>y+22*Math.pow(t,.76)+4*(1-t)**5;
-        const roof=[local(item,-w/2-8,up(a),front(a)),local(item,w/2+8,up(a),front(a)),local(item,w/2+8,up(b),front(b)),local(item,-w/2-8,up(b),front(b))];
-        mesh.quad(...(side>0?roof:roof.reverse()),'#4e5e59');
-        for(let tile=-4;tile<=4;tile++){const tx=tile*(w+10)/10;mesh.quad(local(item,tx,up(a)+.3,front(a)),local(item,tx+1.2,up(a)+.3,front(a)),local(item,tx+1.2,up(b)+.3,front(b)),local(item,tx,up(b)+.3,front(b)),'#79847a');}
+      const y=top+8,edge=w/2+8;
+      for(const side of[-1,1]){
+        const front=t=>side*(depth/2+7)*(1-t);
+        const p=(x,t,dy=0)=>local(item,x,y+22*Math.pow(t,.76)+4*(1-t)**5+dy,front(t));
+        mesh.quad(p(-edge,0),p(edge,0),p(edge,0,-3),p(-edge,0,-3),gilt,.67);
+        mesh.quad(p(-edge,0,-3),p(edge,0,-3),local(item,edge,y,0),local(item,-edge,y,0),'#663536');
+        for(let step=0;step<5;step++){
+          const a=step/5,b=(step+1)/5;
+          const roof=[p(-edge,a),p(edge,a),p(edge,b),p(-edge,b)];
+          mesh.quad(...(side>0?roof:roof.reverse()),step<2?'#254452':'#376069');
+          for(let tile=-2;tile<=2;tile++){
+            const tx=tile*w/5;
+            mesh.quad(p(tx-1,a,.52),p(tx+1,a,.52),p(tx+1,b,.52),p(tx-1,b,.52),'#568285',.2);
+          }
+          for(const x of[-edge,edge]){
+            mesh.quad(p(x,a),p(x,b),p(x,b,-3),p(x,a,-3),'#de9359',.52);
+            mesh.quad(p(x,a,-3),p(x,b,-3),local(item,x,y,front(b)),local(item,x,y,front(a)),'#642d34');
+          }
+        }
       }
-      box(mesh,item,0,y+23,0,w+19,3,4,'#aeb29d');
+      box(mesh,item,0,y+23,0,w+19,3,4,'#db985d');
     });
     // The closed support walls are exact solids; the decorative roof overhang
     // stays above them and never receives an oversized collision cylinder.
-    box(mesh,item,0,top+4,0,w+2,8,depth+2,'#858e80');
+    box(mesh,item,0,top+4,0,w+2,8,depth+2,'#9e3e33');
   }else{
     for(const side of[-1,1]){
-      box(mesh,item,0,top+7,side*(depth/2-2),w+6,14,6,'#a7ac99');
-      box(mesh,item,side*(w/2-2),top+7,0,6,14,depth+6,'#a7ac99');
-      for(let i=-2;i<=2;i++)box(mesh,item,i*w/5,top+22,side*(depth/2-2),10,16,8,'#b3b7a3');
-      for(let i=-1;i<=1;i++)box(mesh,item,side*(w/2-2),top+22,i*depth/4,8,16,10,'#b3b7a3');
+      box(mesh,item,0,top+7,side*(depth/2-2),w+6,14,6,'#966856');
+      box(mesh,item,side*(w/2-2),top+7,0,6,14,depth+6,'#966856');
+      for(let i=-2;i<=2;i++)box(mesh,item,i*w/5,top+22,side*(depth/2-2),10,16,8,'#bc9071');
+      for(let i=-1;i<=1;i++)box(mesh,item,side*(w/2-2),top+22,i*depth/4,8,16,10,'#bc9071');
     }
   }
   if(item.kind==='gate-watchtower'){
     for(const side of[-1,1]){
-      box(mesh,item,side*(w/2+8),base+30,0,16,60,depth+8,'#899283');
-      box(mesh,item,side*(w/2+8),base+61,0,19,3,depth+11,'#bfc2ad');
+      box(mesh,item,side*(w/2+8),base+30,0,16,60,depth+8,'#765560');
+      box(mesh,item,side*(w/2+8),base+61,0,19,3,depth+11,'#c39272');
     }
   }
 }
@@ -216,7 +260,7 @@ export function addBeijingGreatWall(mesh){
     // Close exposed rock ends where the new bridge crosses the local pass.
     for(const [node,neighbor]of[[segment.a,(segment.index+count-1)%count],[segment.b,(segment.index+1)%count]])if(cuts.ridge.has(neighbor)){
       const profile=[[-96,0],[-63,.27],[-29,.84],[0,1],[29,.84],[63,.27],[96,0]],p=([offset,scale])=>[node.x+node.nx*offset,node.base*scale,node.z+node.nz*offset];
-      for(let i=0;i<profile.length-1;i++){const a=p(profile[i]),b=p(profile[i+1]);mesh.quad(a,b,[b[0],0,b[2]],[a[0],0,a[2]],i%2?'#657051':'#59644b');}
+      for(let i=0;i<profile.length-1;i++){const a=p(profile[i]),b=p(profile[i+1]);mesh.quad(a,b,[b[0],0,b[2]],[a[0],0,a[2]],i%2?'#234b4c':'#163841');}
     }
   }
   mesh.surfaceMode=material;
