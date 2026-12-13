@@ -113,7 +113,7 @@ function scoreboardDigit(f,digit,x,y,z,color){
 // The broad faces of these steel bands follow the stadium skin. Construct
 // shared edges on the capsule so even grazing views show continuous strands.
 function nestSteel(f,cfg,topAt){
- const n=72,surface=cfg.shellOffset+3;
+ const n=72,surface=cfg.shellOffset+2.85;
  function band(a,b,width,color,glow){
   if(intersectsCut(cfg,[a,b],6))return;
   const edge=(p,side)=>[p[0],p[1]+side*width/2,p[2]];
@@ -124,7 +124,7 @@ function nestSteel(f,cfg,topAt){
    const sweep=.88+.13*Math.sin(TAU*i*7/n+side);
    const point=j=>{
     const t=(i+side*j*sweep)/n;
-    return capsule(cfg,t,surface+side*.9,9+(topAt(t)-9)*j/3);
+    return capsule(cfg,t,surface+side*1.17,9+(topAt(t)-9)*j/3);
    };
    for(let j=0;j<3;j++){
     const strong=i%4===0;
@@ -133,7 +133,7 @@ function nestSteel(f,cfg,topAt){
    }
   }
   for(const [height,amplitude,phase] of [[32,9,0],[84,15,2],[145,11,4]]){
-   const point=j=>capsule(cfg,j/n,surface+1.7,height+amplitude*Math.sin(TAU*j*5/n+phase));
+   const point=j=>capsule(cfg,j/n,surface+2.34+(height===84?.72:0),height+amplitude*Math.sin(TAU*j*5/n+phase));
    band(point(i),point(i+1),height===84?4.8:3.6,height===84?C.steelLight:I.gold,height===84?.55:.89);
   }
  }
@@ -154,7 +154,7 @@ function canopy(f,cfg,a,b,i,topAt){
  // Recessed stadium floodlight banks aim down towards the driving surface.
  const left=a+(b-a)*.12,right=b-(b-a)*.12;
  f.quad(p(left,lip+4,36),p(right,lip+4,36),p(right,lip+11,42),p(left,lip+11,42),
-  i%4===0?I.gold:'#b0ddff',.94);
+  i%4===0?I.gold:'#b0ddff',.84);
 }
 
 export function addBeijingStadium(mesh,item){
@@ -179,19 +179,21 @@ export function addBeijingStadium(mesh,item){
  for(const x of[-94,94])f.box(x,5,184,70,10,11,C.steelDark);
  details(mesh,()=>{
   // Grass and pitch markings are flat surfaces, never hidden solid slabs.
+  // Keep the grass, outer lines and penalty markings in separate depth
+  // layers, including at the far end of the pitch in a grazing flyover.
   const field=cfg.radius-cfg.railInset-7,h=cfg.halfStraight;
-  for(let i=0;i<14;i++){const a=-h+i*h/7,b=a+h/7;f.quad([a,.08,-field],[a,.08,field],[b,.08,field],[b,.08,-field],i%2?'#27795a':C.grass,.34);}
-  for(const side of[-1,1])for(let i=0;i<32;i++){const a=-Math.PI/2+i/32*Math.PI,b=-Math.PI/2+(i+1)/32*Math.PI,p=t=>[side*(h+Math.cos(t)*field),.08,Math.sin(t)*field];f.tri([side*h,.08,0],p(side>0?b:a),p(side>0?a:b),C.grass,.34);}
-  for(const z of[-145,145])f.quad([-285,.16,z-1],[-285,.16,z+1],[285,.16,z+1],[285,.16,z-1],C.paint);
-  for(const x of[-285,0,285])f.quad([x-1,.16,-145],[x-1,.16,145],[x+1,.16,145],[x+1,.16,-145],C.paint);
-  for(let i=0;i<40;i++){const a=i/40*TAU,b=(i+1)/40*TAU,p=(t,r)=>[Math.cos(t)*r,.16,Math.sin(t)*r];f.quad(p(a,54),p(b,54),p(b,56),p(a,56),C.paint);}
+  for(let i=0;i<14;i++){const a=-h+i*h/7,b=a+h/7;f.quad([a,.36,-field],[a,.36,field],[b,.36,field],[b,.36,-field],i%2?'#27795a':C.grass,.34);}
+  for(const side of[-1,1])for(let i=0;i<32;i++){const a=-Math.PI/2+i/32*Math.PI,b=-Math.PI/2+(i+1)/32*Math.PI,p=t=>[side*(h+Math.cos(t)*field),.36,Math.sin(t)*field];f.tri([side*h,.36,0],p(side>0?b:a),p(side>0?a:b),C.grass,.34);}
+  for(const z of[-145,145])f.quad([-285,.88,z-1],[-285,.88,z+1],[285,.88,z+1],[285,.88,z-1],C.paint);
+  for(const x of[-285,0,285])f.quad([x-1,.88,-145],[x-1,.88,145],[x+1,.88,145],[x+1,.88,-145],C.paint);
+  for(let i=0;i<40;i++){const a=i/40*TAU,b=(i+1)/40*TAU,p=(t,r)=>[Math.cos(t)*r,.88,Math.sin(t)*r];f.quad(p(a,54),p(b,54),p(b,56),p(a,56),C.paint);}
   for(const side of[-1,1]){
    for(const [inset,width]of[[80,92],[35,54]]){
     const x=side*(285-inset),end=side*285;
-    f.quad([x-1,.18,-width],[x-1,.18,width],[x+1,.18,width],[x+1,.18,-width],C.paint);
-    for(const z of[-width,width])f.quad([Math.min(x,end),.18,z-1],[Math.min(x,end),.18,z+1],[Math.max(x,end),.18,z+1],[Math.max(x,end),.18,z-1],C.paint);
+    f.quad([x-1,1.32,-width],[x-1,1.32,width],[x+1,1.32,width],[x+1,1.32,-width],C.paint);
+    for(const z of[-width,width])f.quad([Math.min(x,end),1.32,z-1],[Math.min(x,end),1.32,z+1],[Math.max(x,end),1.32,z+1],[Math.max(x,end),1.32,z-1],C.paint);
    }
-   f.quad([side*228-2,.18,-2],[side*228-2,.18,2],[side*228+2,.18,2],[side*228+2,.18,-2],C.paint);
+   f.quad([side*228-2,1.32,-2],[side*228-2,1.32,2],[side*228+2,1.32,2],[side*228+2,1.32,-2],C.paint);
   }
   // Open-backed dugouts: red individual backs, a shallow metal canopy and
   // slim uprights rather than a large wall across the driver's field view.
@@ -202,9 +204,9 @@ export function addBeijingStadium(mesh,item){
   }
   for(let i=0;i<n;i++){
    const a=i/n,b=(i+1)/n;
-   const railA=capsule(cfg,a,-cfg.railInset,18.1),railB=capsule(cfg,b,-cfg.railInset,18.1),na=normal(cfg,railA),nb=normal(cfg,railB);
+   const railA=capsule(cfg,a,-cfg.railInset,18.87),railB=capsule(cfg,b,-cfg.railInset,18.87),na=normal(cfg,railA),nb=normal(cfg,railB);
    f.quad(railA.map((v,k)=>v-na[k]*2),railA.map((v,k)=>v+na[k]*2),railB.map((v,k)=>v+nb[k]*2),railB.map((v,k)=>v-nb[k]*2),i%4===0?I.led:I.crimson,.91);
-   const rail=(t,y)=>capsule(cfg,t,5-cfg.railInset,y);
+   const rail=(t,y)=>capsule(cfg,t,6-cfg.railInset,y);
    f.quad(rail(a,9),rail(b,9),rail(b,12),rail(a,12),i%4===0?I.gold:I.crimson,.86);
    if(!open[i])continue;
    const aisle=i%12===0;
@@ -215,7 +217,7 @@ export function addBeijingStadium(mesh,item){
     f.quad(capsule(cfg,l,front,18),capsule(cfg,r,front,18),capsule(cfg,r,front,22),capsule(cfg,l,front,22),C.steelLight);
     f.quad(capsule(cfg,l,front+7,0),capsule(cfg,r,front+7,0),capsule(cfg,r,front+7,18),capsule(cfg,l,front+7,18),I.tunnel);
     for(const t of[l,r])f.quad(capsule(cfg,t,front,0),capsule(cfg,t,front+7,0),capsule(cfg,t,front+7,18),capsule(cfg,t,front,18),C.aisle);
-    f.quad(capsule(cfg,l,front-.2,19),capsule(cfg,r,front-.2,19),capsule(cfg,r,front-.2,21),capsule(cfg,l,front-.2,21),I.gold,.89);
+    f.quad(capsule(cfg,l,front-1.05,19),capsule(cfg,r,front-1.05,19),capsule(cfg,r,front-1.05,21),capsule(cfg,l,front-1.05,21),I.gold,.89);
    }else f.quad(capsule(cfg,a,cfg.seatOffset,0),capsule(cfg,b,cfg.seatOffset,0),capsule(cfg,b,cfg.seatOffset,22),capsule(cfg,a,cfg.seatOffset,22),C.concrete);
    for(let row=0;row<rows;row++){
     const inner=cfg.seatOffset+row*step,outer=inner+step,y=22+row*6;
@@ -225,7 +227,7 @@ export function addBeijingStadium(mesh,item){
     // Separate lifted backs catch light above the tread; the gaps retain the
     // rhythm of individual seating without thousands of hidden chair boxes.
     if(!aisle&&[0,2,4,7,9].includes(row))for(const center of[.26,.74]){
-     const l=a+(b-a)*(center-.18),r=a+(b-a)*(center+.18),offset=outer-2;
+     const l=a+(b-a)*(center-.18),r=a+(b-a)*(center+.18),offset=outer-3;
      f.quad(capsule(cfg,l,offset,y+.8),capsule(cfg,r,offset,y+.8),capsule(cfg,r,offset+.8,y+5.4),capsule(cfg,l,offset+.8,y+5.4),I.seatBack[(Math.floor(i/6)+Math.floor(row/2))%3],.37);
     }
     for(const [t,edge]of[[a,!open[(i+n-1)%n]],[b,!open[(i+1)%n]]])if(edge)f.quad(capsule(cfg,t,inner,0),capsule(cfg,t,outer,0),capsule(cfg,t,outer,y+6),capsule(cfg,t,inner,y),C.concrete);
@@ -235,23 +237,28 @@ export function addBeijingStadium(mesh,item){
     ribbon(mesh,f,capsule(cfg,t,cfg.seatOffset+2,34),capsule(cfg,t,cfg.seatOffset+cfg.seatDepth-2,104),1.7,C.steelLight,.75);
     for(const row of[0,5,11]){const offset=cfg.seatOffset+(row+.5)*step,y=22+row*6;ribbon(mesh,f,capsule(cfg,t,offset,y),capsule(cfg,t,offset,y+13),1.2,C.steelLight);}
    }
-   f.quad(capsule(cfg,a,cfg.seatOffset+cfg.seatDepth,0),capsule(cfg,b,cfg.seatOffset+cfg.seatDepth,0),capsule(cfg,b,cfg.seatOffset+cfg.seatDepth,94),capsule(cfg,a,cfg.seatOffset+cfg.seatDepth,94),C.concrete);
-   const glass=(lo,hi,color,glow)=>f.quad(capsule(cfg,a,cfg.shellOffset,lo),capsule(cfg,b,cfg.shellOffset,lo),capsule(cfg,b,cfg.shellOffset,hi),capsule(cfg,a,cfg.shellOffset,hi),color,glow);
+   // Stop the backing wall exactly at the base of the last riser.
+   // The old full-height wall and the gold fascia shared the entire 88–94 band.
+   const back=cfg.seatOffset+cfg.seatDepth,base=22+(rows-1)*6;
+   f.quad(capsule(cfg,a,back,0),capsule(cfg,b,back,0),capsule(cfg,b,back,base),capsule(cfg,a,back,base),C.concrete);
+   // Recess the concourse under the steelwork. The curved chords of the
+   // coarse outer trusses must never cut back through the glazing.
+   const glass=(lo,hi,color,glow)=>f.quad(capsule(cfg,a,cfg.shellOffset-6,lo),capsule(cfg,b,cfg.shellOffset-6,lo),capsule(cfg,b,cfg.shellOffset-6,hi),capsule(cfg,a,cfg.shellOffset-6,hi),color,glow);
    glass(0,94,i%4===0?C.glass:C.shell,.57);
-   glass(94,136,i%4===0?'#d64441':'#ad2236',.61);
+   glass(94,136,i%4===0?'#972a3d':'#6c223a',.417);
    glass(136,145,i%4===0?I.gold:I.crimson,.84);
    canopy(f,cfg,a,b,i,topAt);
-   if(i%3===0)ribbon(mesh,f,capsule(cfg,a,cfg.seatOffset,topAt(a)-30),capsule(cfg,b,cfg.shellOffset,topAt(b)+2),5,C.steelLight,.56);
+   if(i%3===0)ribbon(mesh,f,capsule(cfg,a,cfg.seatOffset,topAt(a)-39),capsule(cfg,b,cfg.shellOffset,topAt(b)-10),5,C.steelLight,.48);
   }
   nestSteel(f,cfg,topAt);
   // A layered match board faces the infield; shallow emissive segments remain
   // legible from the opposite straight without a large luminous white panel.
   const board=f.p(0,0,-cfg.radius-cfg.seatOffset-cfg.seatDepth*.65),boardFrame=frame(mesh,{x:board[0],z:board[2],angle:(item.angle||0)+Math.PI,elevation:item.elevation||0});
-  boardFrame.box(0,126,0,198,58,6,'#bb7041',.65);boardFrame.box(0,126,-3.2,187,49,.4,I.screen);
-  word(boardFrame,'BEIJING',0,140,-3.6,8,78,I.gold,.94);
-  word(boardFrame,'HOME',55,107,-3.6,6,37,I.led,.77);word(boardFrame,'AWAY',-55,107,-3.6,6,37,I.led,.77);
-  scoreboardDigit(boardFrame,0,-55,126,-3.7,I.led);scoreboardDigit(boardFrame,0,55,126,-3.7,I.led);
-  scoreboardDigit(boardFrame,4,9,122,-3.7,I.gold);scoreboardDigit(boardFrame,5,-9,122,-3.7,I.gold);
+  boardFrame.box(0,126,0,198,58,6,'#bb7041',.65);boardFrame.box(0,126,-3.65,187,49,1.3,I.screen);
+  word(boardFrame,'BEIJING',0,140,-5.55,8,78,I.gold,.94);
+  word(boardFrame,'HOME',55,107,-5.55,6,37,I.led,.77);word(boardFrame,'AWAY',-55,107,-5.55,6,37,I.led,.77);
+  scoreboardDigit(boardFrame,0,-55,126,-5.55,I.led);scoreboardDigit(boardFrame,0,55,126,-5.55,I.led);
+  scoreboardDigit(boardFrame,4,9,122,-5.55,I.gold);scoreboardDigit(boardFrame,5,-9,122,-5.55,I.gold);
   for(const x of[-73,73])ribbon(mesh,f,[x,94,-cfg.radius-cfg.seatOffset-cfg.seatDepth*.65],[x,101,-cfg.radius-cfg.seatOffset-cfg.seatDepth*.65],3,C.steelDark);
  });
 }

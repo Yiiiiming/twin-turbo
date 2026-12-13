@@ -12,8 +12,8 @@
         "sha256": "afcf2cc133e4be066f4ca216586a844d3883bf081d8e1b0771f14a5d30bbd671"
       },
       "landmarkVertices": [
-        122256,
-        682083
+        92376,
+        631527
       ],
       "meshes": {
         "terrain": {
@@ -38,11 +38,11 @@
           "rgba": "d83171004f1ad05b2b07ccd35beb2029f0303671c0f83d6f2ec923a8041f5a48"
         },
         "props": {
-          "vertices": 739359,
+          "vertices": 736161,
           "stride": 11,
-          "positions": "ae5179d3d71e1ed93600758f4fb01953193cae7d4a1c908077985399562d36e6",
-          "normals": "0fc8899519ab7cf0abcf328cd5bb0659513d0cac9b4ae814e15ec7cc2baf6711",
-          "rgba": "2ed2f19e8bdec22f6ee44664418ce98dbb8daeac4ebfc98f9566e3c2e9bc40a9"
+          "positions": "597aa7a97a73e41d7fff88c5149e3cb1caca155ced7d53343381323ece2dae5c",
+          "normals": "20d734070f62e1fb70ca642a32b69f9ed96a3b0ebefcded4ca386196c7b5afbe",
+          "rgba": "78bd4ba37557c9666a2d11dbd7a98d081636c51e4587e9908aa7535a76b72640"
         },
         "magic": {
           "vertices": 6099,
@@ -216,7 +216,7 @@
       },
       "landmarkVertices": [
         70854,
-        536835
+        535755
       ],
       "meshes": {
         "terrain": {
@@ -241,11 +241,11 @@
           "rgba": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
         },
         "props": {
-          "vertices": 698205,
+          "vertices": 697125,
           "stride": 11,
-          "positions": "a0fe05268f034d77aa776f320e4e7ce0853d42a3531a28543640b08b9f58eb48",
-          "normals": "1cd684cdea78b8f28c6adbc988420f331f32f8d645a81633dcd6c25cb566fd81",
-          "rgba": "b6a3dd7c1670499f1b9ad885bdc79356463714ab73a10d6b6d426ef47e4f7bad"
+          "positions": "253700aa1d79699b92a36db5abafa1221328e8a54d296e62c28da5b83a1289b4",
+          "normals": "6dbc252efdf2a7d144fe38cca9dbc03f7e03c918ed12760f1743ab9d53fd30fa",
+          "rgba": "7987e7bef6589f24ab770b530d28eb0fcaec9dfd11ed364817e24008a026c829"
         },
         "magic": {
           "vertices": 0
@@ -318,8 +318,8 @@
         "sha256": "a2fe5a55f5b137c16b1c127a00518138d3df47df0429b08f9530f2d1b63d7ac9"
       },
       "landmarkVertices": [
-        64218,
-        510078
+        72198,
+        526602
       ],
       "meshes": {
         "terrain": {
@@ -344,11 +344,11 @@
           "rgba": "cf99b07fe9e3e970a8310de6de038e16cae854fb8ca1ed09f11ab7f17d413c2c"
         },
         "props": {
-          "vertices": 624018,
+          "vertices": 641292,
           "stride": 11,
-          "positions": "3c8063d214ff4065afaaf8cc583d17ece56dccdc07cd0605aba19b87f42d7aab",
-          "normals": "75a507c5628c511b8c9a82e3b97d485a79f3541ccd62ffb07b0774f9c5481818",
-          "rgba": "1b30256e13bd824dacc0e1e188366b8b76c491d542b109dd996bdbbb8b66474b"
+          "positions": "600115ae1fc4f05f192a8beb1ad427388598bbc1c6cb7e9e00daf638b1fce30c",
+          "normals": "33137e9c65631adf2a6cb681f80206044a28f6524affba411666b6a97f92b6f5",
+          "rgba": "6ffe9895ec6420c8dd89f42277e49e26091d66799bbcd77339907c102c0e1f3b"
         },
         "magic": {
           "vertices": 0
@@ -421,8 +421,8 @@
         "sha256": "6a573021acb371baa5eb15c83c3263b8e1e5072c8b080df26c3e6a5963d79a97"
       },
       "landmarkVertices": [
-        112716,
-        285633
+        167880,
+        511806
       ],
       "meshes": {
         "terrain": {
@@ -447,11 +447,11 @@
           "rgba": "f049e29e4ccd342f5bdf64411f1b26a9ef3e36fc6acbd22f8581771e662fbcfb"
         },
         "props": {
-          "vertices": 354357,
+          "vertices": 581310,
           "stride": 11,
-          "positions": "9972c8b41204b87808e5db1ca799b3bd8f2baf6cb3bcc004ec8ab1fd21fab90c",
-          "normals": "5e6e658af7c2bc8144b9112d02906c575e02f3d7a7a834a90a7b2fcd2a9f749d",
-          "rgba": "261c0e1e39ca1b3e2a51e2c4368f404eccfb7f3f2c7bb8ebd155385e75a68fd2"
+          "positions": "692f6658355c69f991b2da3430d10e8cf2519ebf6a104dca8d116f279124c935",
+          "normals": "e46eb6ef4d428d457cc5237ddf9922e77cc79355b7204f0bfffa744156fa552a",
+          "rgba": "82c55e7ffd72e619f148f65fc4b6124241afbe11b0bdcabd1b15e0991fd9c2d5"
         },
         "magic": {
           "vertices": 0
@@ -524,8 +524,8 @@
         "sha256": "c62af491c0e1f18018c8a90bb709edced4f973e9d19f21a90f71d3cfbbfdf41b"
       },
       "landmarkVertices": [
-        161460,
-        504534
+        212832,
+        623268
       ],
       "meshes": {
         "terrain": {
@@ -550,11 +550,11 @@
           "rgba": "f049e29e4ccd342f5bdf64411f1b26a9ef3e36fc6acbd22f8581771e662fbcfb"
         },
         "props": {
-          "vertices": 560766,
+          "vertices": 709404,
           "stride": 11,
-          "positions": "f345b7de533c321e1c5dc6a876759a1c606494470286caf83ac0da73c1ce1523",
-          "normals": "2d86a888ab0f8598a1e56f7be9ec6047b504886d455037cf2d228ebf1a1baeaf",
-          "rgba": "a336afa433c52be784a9f7b24ff85b9de010e5f46df4170cc774a88f0033cbaa"
+          "positions": "a2d75aa8885cd53bae225bf13a9c265d36f969525a273ba831b9d67f7ad11ea7",
+          "normals": "ead2759c89ef7281268a7c1cddb0b65a77d9636b76d44466be40a1c1d8f24be6",
+          "rgba": "11ccbb92e17abc8934096d6dd8a4b5b54e574c3a5f194f61cdce3f886545d713"
         },
         "magic": {
           "vertices": 0
@@ -632,8 +632,8 @@
         "sha256": "a33fd2506980fa4d8207c2aeb799bfd26feaf2b48db155b463061869ad660df5"
       },
       "landmarkVertices": [
-        190206,
-        400893
+        272448,
+        622452
       ],
       "meshes": {
         "terrain": {
@@ -658,11 +658,11 @@
           "rgba": "d83171004f1ad05b2b07ccd35beb2029f0303671c0f83d6f2ec923a8041f5a48"
         },
         "props": {
-          "vertices": 455109,
+          "vertices": 710826,
           "stride": 11,
-          "positions": "0afc63905cbe90b88a2bee58302afc34b43714e0d8d72cc9013fabe1642b78a8",
-          "normals": "32d7ca7f3cea285a564691acdb550b252b3913f76b01b3e135125b558ee41e8a",
-          "rgba": "7a0d5ec6b16517a6761df89708e9fa698bd076992598c4353f155b9c507ea3ab"
+          "positions": "bdca96877ad63c3ae9cdf5b26e2e1e8b9c0ba36e6f05ca482de08a1e7ac93f72",
+          "normals": "ea8b71737c003282c6b6a1be261b1ee068b3d5c0d5122b3892fe3e33364b07cd",
+          "rgba": "84c7c6007ff50e9a5c5690a5fe689722a4dcac7832525561e3a6344da6e23617"
         },
         "magic": {
           "vertices": 0
@@ -1366,6 +1366,18 @@
       "track": "coast-beijing",
       "request": "北京完全重新建一遍 精致一点！",
       "change": "Rebuild the 23 named models, Great Wall, surrounding blocks, lanterns and starting canopy. Only the Beijing prop mesh and named vertex range change. All obstacles and road data remain identical."
+    },
+    {
+      "date": "2026-12-13",
+      "track": "coast-beijing",
+      "request": "对 包括北京的。然后有的图层的前后间距没有拉开 比如鸟巢里面一闪一闪的 注意这个问题",
+      "change": "Realism pass on Tiananmen and the Temple of Heaven. Separate overlapping stadium tiers, trusses, signs and field markings. Only the Beijing prop mesh and named vertex range change. All obstacles and road data remain identical."
+    },
+    {
+      "date": "2026-12-13",
+      "track": "coast-london, coast-shanghai, coast-rio, coast-austin, coast-paris",
+      "request": "其他五个地图也按照北京这个精细程度全部重新做一遍，保留各自的城市特色和颜色，直接推上线",
+      "change": "Rebuild city architecture and streetscapes. Revise the five prop meshes and corresponding landmark ranges only. All collision and route hashes stay unchanged."
     }
   ]
 }

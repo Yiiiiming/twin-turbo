@@ -22,8 +22,12 @@ function panel(f,x,y,z,w,h,c,em=0){f.quad([x-w/2,y-h/2,z],[x-w/2,y+h/2,z],[x+w/2
 function rod(f,a,b,w,c){const d=b.map((n,i)=>n-a[i]),l=Math.hypot(...d);if(l<1e-8)return;const v=d.map(n=>n/l),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],r=cross(v,Math.abs(v[1])>.9?[1,0,0]:[0,1,0]),u=r.map(n=>n/Math.hypot(...r));for(const n of [u,cross(v,u)])f.quad(a.map((x,i)=>x-n[i]*w/2),b.map((x,i)=>x-n[i]*w/2),b.map((x,i)=>x+n[i]*w/2),a.map((x,i)=>x+n[i]*w/2),c);}
 function surface(f,x0,z0,x1,z1,y,c,em=0){f.quad([x0,y,z0],[x0,y,z1],[x1,y,z1],[x1,y,z0],c,em);}
 function base(f,w,d,c=C.shade){f.box(0,2,0,w,4,d,c);}
-function sign(f,s,x,y,z,w,h=4,c=C.cream){panel(f,x,y,z,w+5,h+5,C.iron);word(f,s,x,y-h/2,z-.35,h,w,c,.06);}
-function win(f,x,y,z,w,h,trim=C.cream,glass=C.glass){panel(f,x,y,z,w+2,h+3,trim);panel(f,x,y,z-.3,w,h,glass);panel(f,x,y,z-.5,.75,h,C.iron);panel(f,x,y+1,z-.5,w,.65,trim);}
+function sign(f,s,x,y,z,w,h=4,c=C.cream){panel(f,x,y,z,w+5,h+5,C.iron);word(f,s,x,y-h/2,z-.35,h,w,c,.88);}
+function win(f,x,y,z,w,h,trim=C.cream,glass=C.glass){
+ const lit=Math.sin(x*.57+y*.44+z)>.03;
+ panel(f,x,y,z,w+2,h+3,trim);panel(f,x,y,z-.3,w,h,lit?'#ffd38a':glass,lit?.64:.24);
+ panel(f,x,y,z-.5,.75,h,C.iron);panel(f,x,y+1,z-.5,w,.65,trim);
+}
 function archWindow(f,x,b,z,w,h,trim=C.cream,glass=C.glass){const r=w/2,sy=b+h-r;panel(f,x,(b+sy)/2,z,w,sy-b,glass);for(let i=0;i<10;i++){const a=i/10*Math.PI,t=(i+1)/10*Math.PI;f.tri([x,sy,z],[x+Math.cos(a)*r,sy+Math.sin(a)*r,z],[x+Math.cos(t)*r,sy+Math.sin(t)*r,z],glass);f.quad([x+Math.cos(a)*r,sy+Math.sin(a)*r,z-.25],[x+Math.cos(t)*r,sy+Math.sin(t)*r,z-.25],[x+Math.cos(t)*(r+2),sy+Math.sin(t)*(r+2),z-.25],[x+Math.cos(a)*(r+2),sy+Math.sin(a)*(r+2),z-.25],trim);}for(const s of [-1,1])panel(f,x+s*(r+1),(b+sy)/2,z-.25,2,sy-b,trim);panel(f,x,b+h*.4,z-.5,.8,h*.8,trim);}
 function hip(f,x,y,z,w,d,h,c=C.red){f.quad([x-w/2,y,z-d/2],[x-w*.32,y+h,z],[x+w*.32,y+h,z],[x+w/2,y,z-d/2],c);f.quad([x+w/2,y,z+d/2],[x+w*.32,y+h,z],[x-w*.32,y+h,z],[x-w/2,y,z+d/2],c);f.tri([x-w/2,y,z-d/2],[x-w/2,y,z+d/2],[x-w*.32,y+h,z],C.shade);f.tri([x+w/2,y,z-d/2],[x+w*.32,y+h,z],[x+w/2,y,z+d/2],C.shade);}
 function subframe(mesh,item,f,x,z,angle=0){const p=f.p(x,0,z);return frame(mesh,{...item,x:p[0],z:p[2],angle:(item.angle||0)+angle});}

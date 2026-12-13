@@ -1,5 +1,6 @@
 /** Ground-rooted Shanghai architecture, now distributed through roadside
  * districts while preserving the original models and the frozen racing course. */
+import { courtLights } from './shanghai-night.js';
 import { TRACK, projectTrack } from './engine.js';
 import { shanghaiRiverClearance } from './shanghai-riverfront.js';
 import { addShanghaiDownhillModern } from './shanghai-downhill-modern.js';
@@ -15,6 +16,7 @@ export const shanghaiDownhillPlacements = shanghaiAdditionalPlacements;
 export function addShanghaiDownhillLandmark(mesh, item) {
   if (item.family === 'heritage') addShanghaiHeritage(mesh, item);
   else addShanghaiDownhillModern(mesh, item);
+  courtLights(mesh,item);
 }
 
 export function addShanghaiDownhillLandmarks(mesh) {

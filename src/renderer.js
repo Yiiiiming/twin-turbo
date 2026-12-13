@@ -3,6 +3,9 @@ import { addShanghaiRiverfront } from './shanghai-riverfront.js';
 import { addShanghaiDownhillCourts } from './shanghai-downhill.js';
 import { isCityTheme, citySceneryPlacements, cityLandmarkPlacements, addCityLandmarks, addCityStreetScenery, addCityPavements } from './city-scenery.js';
 import { WEST_END_LANDMARKS, addWestEndLandmark, details as architecturalDetails } from './london-west-end.js';
+import { CITY_SCENE_GLSL, CITY_SKY_GLSL, DISTRICTS, cityFixtures, districtPlots, addNightGantry } from './city-night.js';
+import { londonNight, addBridgeLights, londonCanopy } from './london-night.js';
+import { addShopfront } from './night-streets.js';
 import { londonDetailMesh } from './london-detail-mesh.js';
 import { ROYAL_LANDMARKS, addRoyalLandmark } from './london-royal-landmarks.js';
 import { RIVERSIDE_LANDMARKS, addRiversideLandmark } from './london-riverside-landmarks.js';
@@ -41,7 +44,9 @@ const normalize = v => { const n = Math.hypot(...v) || 1; return v.map(x => x / 
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 
-export function perspective(fov, aspect, near = 2, far = 4400) {
+// The chase camera is well behind the car. A longer near plane gives the
+// six city scenes four times the useful depth precision on distant detailing.
+export function perspective(fov, aspect, near = (TRACK.theme==='beijing'||DISTRICTS[TRACK.theme]) ? 8 : 2, far = 4400) {
   const f = 1 / Math.tan(fov / 2), nf = 1 / (near - far);
   return new Float32Array([f / aspect, 0, 0, 0, 0, f, 0, 0, 0, 0, (far + near) * nf, -1, 0, 0, 2 * far * near * nf, 0]);
 }
@@ -214,6 +219,7 @@ ${HOLOGRAM_FRAGMENT}
 ${GT_GLSL}
 ${GT_ROAD_GLSL}
 ${BEIJING_SCENE_GLSL}
+${CITY_SCENE_GLSL}
 void main() {
   vec3 n = normalize(vNormal);
   float surfaceMode = floor((vEmission + .001) / 4.0);
@@ -266,6 +272,8 @@ void main() {
   }
   if (uColorTheme>.5 && uColorTheme<1.5 && vColor.a>.999 && uEffect<.5)
     color = beijingScene(color,vColor.rgb,n,surfaceMode,emission,eyeDistance);
+  else if (uDistrict>.5 && vColor.a>.999 && uEffect<.5)
+    color = districtScene(color,vColor.rgb,n,surfaceMode,emission,eyeDistance);
   float fog = smoothstep(uFogRange.x,uFogRange.y,eyeDistance);
   color = mix(color, uFog, fog*uFogRange.z);
   float opacity=vColor.a;
@@ -301,6 +309,7 @@ uniform vec3 uAccent;
 ${COLOR_THEME_GLSL}
 ${AURORA_SKY}
 ${BEIJING_SKY_GLSL}
+${CITY_SKY_GLSL}
 void main(){
   vec3 gradient = mix(uHorizon,uZenith,pow(clamp(vUV.y,0.0,1.0),0.7));
   // Gentle repeating parallax keeps the painted horizon stable through corners.
@@ -320,6 +329,7 @@ void main(){
   float haze=1.-smoothstep(.44,1.,vUV.y);
   sky=sky*1.12+(vec3(.019,.027,.075)+uAccent*(.03+.35*haze*haze))*(1.-uMagic*.73);
   if(uColorTheme>.5 && uColorTheme<1.5) sky=beijingSky(sky,vUV);
+  else if(uDistrict>.5) sky=districtSky(sky,vUV);
   gl_FragColor=vec4(sky,1.);
 }`;
 
@@ -530,7 +540,7 @@ function beam(mesh,a,b,width,color) {
 }
 function verticalFace(mesh,center,right,normal,radius,color,sides=64) {
   const p=a=>center.map((n,i)=>n+right[i]*Math.cos(a)*radius+(i===1?Math.sin(a)*radius:0));
-  for(let i=0;i<sides;i++)mesh.triangle(center,p(i/sides*TAU),p((i+1)/sides*TAU),color,.12,normal);
+  for(let i=0;i<sides;i++)mesh.triangle(center,p(i/sides*TAU),p((i+1)/sides*TAU),color,color==='#f3e9ca'?.84:.12,normal);
 }
 
 export function londonLandmarkPlacements() {
@@ -601,7 +611,7 @@ function londonSceneryPlacements() {
 function englishTerrace(mesh,item) {
   mesh=londonDetailMesh(mesh);
   const {x,z,width:w,depth:d,height:h,angle,variant,side}=item;
-  const colors=['#784739','#654d43','#6e6550','#844b3b','#4d6058'],stone='#ad9b7d',slate='#303e47',glass='#283f48';
+  const colors=['#784739','#654d43','#6e6550','#844b3b','#4d6058'],stone='#ad9b7d',slate='#303e47';
   const box=(f,y,l,sx,sy,sz,color)=>mesh.box(...localPoint(x,z,angle,f,y,l),sx,sy,sz,color,angle);
   box(0,h/2,0,w,h,d,colors[variant]);box(0,h-3,0,w+6,6,d+6,stone);box(0,3,0,w+5,6,d+5,'#9c9c8e');
   // Real pitched roofs, chimney pots and varied masonry replace repeated cuboids.
@@ -609,35 +619,13 @@ function englishTerrace(mesh,item) {
   for(const roofSide of [-1,1])mesh.quad(p(-w/2-3,h,roofSide*(d/2+3)),p(w/2+3,h,roofSide*(d/2+3)),p(w/2+3,ridge,0),p(-w/2-3,ridge,0),slate);
   for(const end of [-1,1])mesh.triangle(p(end*w/2,h,-d/2),p(end*w/2,h,d/2),p(end*w/2,ridge,0),colors[variant]);
   for(const chimney of [-1,1]){box(chimney*w*.3,h+17,side*d*.15,8,24,9,colors[variant]);for(const pot of [-2,2])box(chimney*w*.3+pot,h+32,side*d*.15,2.7,8,3,'#755347');}
-  const front=-side*(d/2+.8),rows=Math.max(2,Math.floor((h-25)/24)),cols=Math.max(3,Math.round(w/20));
-  architecturalDetails(mesh,()=>{
-  box(0,14,front,w*.9,24,1.4,variant%2?'#284848':'#314353');box(0,29,front,w*.94,5,2.2,stone);
-  for(let col=0;col<cols;col++){
-    const f=-w*.39+col*w*.78/(cols-1);box(f,14,front-side*.8,11,17,1.3,glass);
-    for(let row=0;row<rows;row++){
-      const y=44+row*23;box(f,y,front,12,17,2,stone);box(f,y,front-side*1.3,8.5,13.5,1.3,(col+row+variant)%7===0?'#957d51':glass);
-      box(f,y,front-side*2.1,.8,13.5,.8,stone);box(f,y,front-side*2.1,8.5,.8,.8,stone);
-      box(f,y-9,front-side*1.3,15,2,4,stone);
-    }
-  }
-  for(let y=36;y<h-9;y+=12)box(0,y,front+side*.3,w,.45,.8,variant%2?'#806b56':'#623f36');
-  // Fine iron balconettes, recessed door panels and slate seams add a close
-  // reading to ordinary streets while keeping the main brick body solid.
-  for(const f of [-w*.35,0,w*.35]){
-    box(f,36,front-side*3,17,1,2,'#283b3a');
-    for(const dx of [-6,-3,0,3,6])box(f+dx,33,front-side*3,.6,6,.7,'#283b3a');
-  }
-  box(w*.28,11,front-side*.9,10,20,1,'#263d36');
-  for(const y of [7,15])box(w*.28,y,front-side*1.5,7,5,.4,'#426053');
-  box(w*.28-3,12,front-side*1.9,.8,2,.5,'#bd9559');
-  for(const f of [-w*.44,w*.44])box(f,h*.48,front-side*.4,1.3,h-12,1.3,'#34433d');
-  for(let f=-w/2+8;f<w/2;f+=11)for(const roofSide of [-1,1])mesh.quad(p(f-.35,h+.4,roofSide*(d/2+2)),p(f+.35,h+.4,roofSide*(d/2+2)),p(f+.35,ridge+.4,0),p(f-.35,ridge+.4,0),'#4b5b60');
-  });
+  addShopfront(mesh,item);
 }
 function londonTree(mesh,item) {
   mesh.cone(item.x,0,item.z,4,46,'#736658',12,3);
   mesh.cone(item.x,30,item.z,17,17,'#577b63',18,27);mesh.cone(item.x,47,item.z,27,25,'#64886b',20,16);
   mesh.cone(item.x,72,item.z,16,10,'#718e6d',18,0);
+  londonCanopy(mesh,item);
 }
 function londonBus(mesh,item) {
   const {x,z,angle}=item,box=(f,y,l,sx,sy,sz,color)=>mesh.box(...localPoint(x,z,angle,f,y,l),sx,sy,sz,color,angle);
@@ -776,6 +764,7 @@ function addLondonLandmarks(mesh) {
   const source=mesh;
   mesh=londonDetailMesh(mesh);
   towerBridge(mesh);
+  addBridgeLights(mesh);
   for(const item of londonLandmarkPlacements()){
     if(item.kind==='big-ben')bigBen(mesh,item);
     else if(item.kind==='london-eye')londonEye(mesh,item);
@@ -790,6 +779,7 @@ function addLondonLandmarks(mesh) {
     else if(LONDON_NEW_LANDMARKS.some(landmark=>landmark.kind===item.kind))addLondonNewLandmark(mesh,item);
     else if(LONDON_SECOND_LANDMARKS.some(landmark=>landmark.kind===item.kind))addLondonSecondLandmark(mesh,item);
     else if(LONDON_THIRD_LANDMARKS.some(landmark=>landmark.kind===item.kind))addLondonThirdLandmark(mesh,item);
+    londonNight(mesh,item);
   }
   // River embankments stop outside every road approach, never across a bridge.
   source.surfaceMode=HOLOGRAM_MATERIALS.props;
@@ -1137,8 +1127,9 @@ function buildWorld() {
     const p=trackPoint(TRACK.startDistance,-half+k*half*2/14+5);
     props.box(p.x,p.elevation+90+gantryRise,p.y,16,5,8,k%2?'#f0efe4':'#273b49',start.angle);
   }
-  const fixtures=TRACK.theme==='beijing'?beijingFixtures(lamps,markers):null;
-  if(fixtures)addBeijingBoulevard(props,fixtures,cityLandmarkPlacements());
+  const fixtures=TRACK.theme==='beijing'?beijingFixtures(lamps,markers):cityFixtures(lamps);
+  if(TRACK.theme==='beijing')addBeijingBoulevard(props,fixtures,cityLandmarkPlacements());
+  else if(fixtures)addNightGantry(props,start,half);
   addTimingGates(props);
   const magic=new MeshBuilder(obstacles);
   addLondonMagicScenery(magic,londonMagicPlacements());
@@ -1252,9 +1243,9 @@ export class RaceRenderer {
     this.posterMeshes=[];this.scoreboardCanvas=null;
     this.attributes={};this.uniforms={};
     for(const name of ['aPosition','aNormal','aColor','aEmission'])this.attributes[name]=gl.getAttribLocation(this.mainProgram,name);
-    for(const name of ['uViewProjection','uModel','uEye','uFog','uFogRange','uMagic','uSpellPositionA','uSpellPositionB','uSpellColorA','uSpellColorB','uLineOffset','uColorTheme','uHologramLine','uAccent','uRimLight','uCarPosition','uCarDirection','uWheel','uEffect','uBeijingLight'])this.uniforms[name]=gl.getUniformLocation(this.mainProgram,name);
+    for(const name of ['uViewProjection','uModel','uEye','uFog','uFogRange','uMagic','uSpellPositionA','uSpellPositionB','uSpellColorA','uSpellColorB','uLineOffset','uColorTheme','uHologramLine','uAccent','uRimLight','uCarPosition','uCarDirection','uWheel','uEffect','uBeijingLight','uDistrict'])this.uniforms[name]=gl.getUniformLocation(this.mainProgram,name);
     this.skyAttributes={position:gl.getAttribLocation(this.skyProgram,'aPosition')};this.skyUniforms={};
-    for(const name of ['uTextureA','uTextureB','uTextureC','uReadyA','uReadyB','uReadyC','uWeights','uHeading','uAspect','uZenith','uHorizon','uLondon','uMagic','uColorTheme','uAuroraPhase','uAccent','uBeijingLens'])this.skyUniforms[name]=gl.getUniformLocation(this.skyProgram,name);
+    for(const name of ['uTextureA','uTextureB','uTextureC','uReadyA','uReadyB','uReadyC','uWeights','uHeading','uAspect','uZenith','uHorizon','uLondon','uMagic','uColorTheme','uAuroraPhase','uAccent','uBeijingLens','uDistrict'])this.skyUniforms[name]=gl.getUniformLocation(this.skyProgram,name);
     this.skyBuffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,this.skyBuffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]),gl.STATIC_DRAW);
     const world=buildWorld();
     this.obstacles=world.obstacles;
@@ -1265,8 +1256,7 @@ export class RaceRenderer {
     this.trackId=TRACK.id;
     this.worldMatrix=identity();
     this.textures={};
-    this.beijingLight=null;
-    this.fixtures=world.fixtures;
+    this._buildStreetLights(world);
     for(const [name,url] of Object.entries(this.sceneUrls))this._loadTexture(name,url);
     this._buildPosters();
     this._buildMagicActors();
@@ -1287,13 +1277,21 @@ export class RaceRenderer {
     this.meshes.ghostGold=upload(gl,ghostCarMesh('#ffd166'));
     this.ghostMeshes=[this.meshes.ghost,this.meshes.ghostGold];
   }
+  _buildStreetLights(world) {
+    const gl=this.gl;
+    this.fixtures=world.fixtures;
+    this.streetLight=this.fixtures ? uploadBeijingLighting(gl,
+      TRACK.theme==='beijing'?sceneryPlacements():districtPlots(sceneryPlacements()),
+      harborLandmarkPlacements(),this.fixtures) : null;
+  }
   rebuild(engine) {
     if(!this.available)return this;
     this.colorTheme=themeForTrack(TRACK.id);
     this.auroraPhase=0;
     this.setEntryProgress(null);
     const gl=this.gl,world=buildWorld();
-    this.fixtures=world.fixtures;
+    if(this.streetLight)gl.deleteTexture?.(this.streetLight);
+    this._buildStreetLights(world);
     for(const [key,builder] of Object.entries({terrain:world.terrain,road:buildRoad(),water:world.water,props:world.props,magic:world.magic})) {
       const previous=this.meshes[key];this.meshes[key]=key==='magic'&&!builder.data.length?{count:0}:upload(gl,builder);if(previous?.buffer)gl.deleteBuffer?.(previous.buffer);
     }
@@ -1480,14 +1478,17 @@ export class RaceRenderer {
     gl.uniform1f(u.uColorTheme,colorThemeIndex);
     gl.uniform3fv(u.uAccent,accent);
     gl.uniform1f(u.uAuroraPhase,this.auroraPhase);
-    if(TRACK.theme==='beijing'){
+    const district=DISTRICTS[TRACK.theme];
+    gl.uniform1f(u.uDistrict,district?.id||0);
+    if(TRACK.theme==='beijing'||district){
       const [x,y,z]=camera.target.map((p,i)=>p-camera.eye[i]);
       gl.uniform3fv(u.uBeijingLens,[Math.atan2(y,Math.hypot(x,z)),Math.tan(camera.fov/2),Math.atan2(z,x)]);
     }
     gl.uniform1f(u.uHeading,camera.angle);gl.uniform1f(u.uAspect,aspect);gl.uniform3fv(u.uZenith,color('zenith'));gl.uniform3fv(u.uHorizon,color('horizon'));
     gl.drawArrays(gl.TRIANGLES,0,6);gl.disableVertexAttribArray(this.skyAttributes.position);
     gl.depthMask(true);gl.enable(gl.DEPTH_TEST);gl.useProgram(this.mainProgram);
-    this.activeMagic=magic;this.activeFog=TRACK.theme==='beijing'?[.198,.107,.176]:color('fog').map((v,i)=>v+accent[i]*.14*(1-magic));gl.uniform3fv(this.uniforms.uFog,this.activeFog);
+    gl.uniform1f(this.uniforms.uDistrict,district?.id||0);
+    this.activeMagic=magic;this.activeFog=TRACK.theme==='beijing'?[.198,.107,.176]:district?district.fog.map((v,i)=>mix(v,night.fog[i],magic)):color('fog').map((v,i)=>v+accent[i]*.14*(1-magic));gl.uniform3fv(this.uniforms.uFog,this.activeFog);
     gl.uniform3fv(this.uniforms.uAccent,accent);
     gl.uniform3fv(this.uniforms.uRimLight,rim);
     gl.uniform1f(this.uniforms.uColorTheme,colorThemeIndex);
@@ -1537,8 +1538,7 @@ export class RaceRenderer {
       // lighting on the opaque scene, including the second viewport.
       if(this.fixtures){
         gl.activeTexture(gl.TEXTURE0);
-        if(!this.beijingLight)this.beijingLight=uploadBeijingLighting(gl,sceneryPlacements(),cityLandmarkPlacements(),this.fixtures);
-        else gl.bindTexture(gl.TEXTURE_2D,this.beijingLight);
+        gl.bindTexture(gl.TEXTURE_2D,this.streetLight);
         gl.uniform1i(this.uniforms.uBeijingLight,0);
       }
       const viewProjection=multiply(perspective(camera.fov,aspect),lookAt(camera.eye,camera.target));

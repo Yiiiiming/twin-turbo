@@ -18,21 +18,23 @@ const definitions=[
 ];
 export const RIO_CIVIC_LANDMARKS=Object.freeze(definitions.map(([kind,label,nameZh,width,depth,height,features,source])=>Object.freeze({kind,label,nameZh,width,depth,height,radius:Math.hypot(width,depth)/2+8,family:'civic',features:Object.freeze(features),source})));
 const C={stone:'#aa9274',light:'#c8b798',shade:'#726657',ochre:'#b69c6e',rose:'#a68171',iron:'#303d40',glass:'#385c64',copper:'#397669',copperDark:'#28554d',gold:'#bc9652',tile:'#975b44',slate:'#34464b',bronze:'#655738'};
-function panel(f,x,y,z,w,h,color){f.quad([x-w/2,y-h/2,z],[x-w/2,y+h/2,z],[x+w/2,y+h/2,z],[x+w/2,y-h/2,z],color);}
+function panel(f,x,y,z,w,h,color,em=0){f.quad([x-w/2,y-h/2,z],[x-w/2,y+h/2,z],[x+w/2,y+h/2,z],[x+w/2,y-h/2,z],color,em);}
 function stroke(f,a,b,w,color){
  const dx=b[0]-a[0],dy=b[1]-a[1],length=Math.hypot(dx,dy)||1,ox=-dy/length*w/2,oy=dx/length*w/2;
  f.quad([a[0]-ox,a[1]-oy,a[2]],[a[0]+ox,a[1]+oy,a[2]],[b[0]+ox,b[1]+oy,b[2]],[b[0]-ox,b[1]-oy,b[2]],color);
 }
 function base(f,w,d){f.box(0,2,0,w,4,d,C.shade);}
-function sign(f,text,x,y,z,w,h=4.6){panel(f,x,y,z,w+7,h+5,C.iron);word(f,text,x,y-h/2,z-.5,h,w,C.light,0);}
+function sign(f,text,x,y,z,w,h=4.6){panel(f,x,y,z,w+7,h+5,C.iron);word(f,text,x,y-h/2,z-.5,h,w,'#ffdf99',.88);}
 function window(f,x,y,z,w,h,trim=C.light,glass=C.glass){
- panel(f,x,y,z,w+3,h+3,trim);panel(f,x,y,z-.3,w,h,glass);
+ const lit=Math.cos(x*.37+y*.13+z)>.06;
+ panel(f,x,y,z,w+3,h+3,trim);panel(f,x,y,z-.3,w,h,lit?'#f0b46a':glass,lit?.67:.29);
  panel(f,x,y,z-.6,.8,h,trim);panel(f,x,y+1,z-.6,w,.8,trim);panel(f,x,y-h/2-2,z-.7,w+6,1.7,trim);
 }
 function arch(f,x,b,z,w,h,trim=C.light,glass=C.glass){
- const r=w/2,sy=b+h-r;panel(f,x,(b+sy)/2,z,w,sy-b,glass);
+ const r=w/2,sy=b+h-r,lit=glass===C.glass||glass===C.bronze;
+ panel(f,x,(b+sy)/2,z,w,sy-b,lit?'#e29c63':glass,lit?.56:.13);
  for(let i=0;i<10;i++){const a=i/10*Math.PI,t=(i+1)/10*Math.PI;
-  f.tri([x,sy,z],[x+Math.cos(t)*r,sy+Math.sin(t)*r,z],[x+Math.cos(a)*r,sy+Math.sin(a)*r,z],glass);
+  f.tri([x,sy,z],[x+Math.cos(t)*r,sy+Math.sin(t)*r,z],[x+Math.cos(a)*r,sy+Math.sin(a)*r,z],lit?'#ffe2a2':glass,lit?.81:.13);
   f.quad([x+Math.cos(a)*r,sy+Math.sin(a)*r,z-.3],[x+Math.cos(t)*r,sy+Math.sin(t)*r,z-.3],[x+Math.cos(t)*(r+2),sy+Math.sin(t)*(r+2),z-.3],[x+Math.cos(a)*(r+2),sy+Math.sin(a)*(r+2),z-.3],trim);
  }
  for(const side of [-1,1])panel(f,x+side*(r+1),(b+sy)/2,z-.3,2,sy-b,trim);

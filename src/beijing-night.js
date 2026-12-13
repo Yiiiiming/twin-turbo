@@ -138,6 +138,18 @@ vec3 beijingScene(vec3 current, vec3 raw, vec3 normal, float mode, float glow, f
     vec3 city = (slab+pools*.86)*(1.-near*.36*grout);
     return city*(1.-.73*light.r);
   }
+  // Suite glazing belongs to the stadium concourse. A single curtain
+  // wall carries the window pattern, avoiding a second coplanar sheet.
+  if (mode<.5 && abs(glow-.417)<.0004 && raw.g<.18 && h>=94. && h<=136.) {
+    float along = dot(vPosition.xz,vec2(n.z,-n.x));
+    float pane = smoothstep(.07,.145,abs(sin(along*.172)));
+    float slot = smoothstep(100.,102.,h)*(1.-smoothstep(122.,124.,h));
+    float bar = 1.-smoothstep(.25,1.22,abs(h-115.));
+    float roofShadow = smoothstep(123.,135.,h);
+    vec3 window = mix(vec3(.15,.116,.19),vec3(.87,.47,.22),.5+.38*cos(floor(along*.054)*3.));
+    vec3 wall = mix(raw*.85,vec3(.225,.082,.13),roofShadow);
+    return mix(wall,window,slot*pane*(1.-bar)*(.38+.62*near));
+  }
   bool neighborhood = mode>5.5;
   bool furniture = mode>2.5 && mode<3.5;
   // Keep the original glow for arrowheads, timing and safety equipment.
@@ -177,6 +189,18 @@ vec3 beijingScene(vec3 current, vec3 raw, vec3 normal, float mode, float glow, f
     float vertical = abs(sin(.44*dot(vPosition.xz,vec2(n.z,-n.x))));
     float bars = (1.-smoothstep(.055,.20,vertical));
     lit *= 1.-panes*(.21+.38*bars+.115*sin(h*.55));
+  }
+  if(mode<.5&&glow<.39){
+    // Subtle mortar and deep eave shadow on dressed masonry. Attenuate
+    // the pattern before it shrinks to a pixel in the driving camera.
+    float block = smoothstep(.48,.68,raw.r)*(1.-smoothstep(.10,.22,abs(raw.r-raw.g)));
+    float across = dot(vPosition.xz,vec2(n.z,-n.x));
+    vec2 tile = vec2(across/12.+.5*mod(floor(h/5.),2.),h/5.);
+    vec2 cuts = min(fract(tile),1.-fract(tile))*vec2(2.4,1.);
+    float seam=1.-smoothstep(.008,.083,min(cuts.x,cuts.y));
+    lit *= 1.-.21*block*seam*(1.-up)*near;
+    float metal = smoothstep(.39,.66,raw.g)*smoothstep(.08,.24,raw.r-raw.b);
+    lit += metal*stripe*vec3(.196,.119,.035);
   }
   return lit;
 }

@@ -140,8 +140,8 @@ function landmarkShot(item,obstacles,index,lamps,boundary,aspect){
     // closer would crop the wings even at 105 degrees, so do not stretch further.
     const fraction=aspect<.78?.2:1,angle=modelAngle-Math.PI/2-.35,sweep=.46*fraction,fromRadius=300,toRadius=mix(300,219,fraction);
     const narrowFov=Math.min(105*Math.PI/180,2*Math.atan(1/Math.max(.3,aspect)));
-    const from=camera([item.x+Math.cos(angle)*fromRadius,base+63.19,item.z+Math.sin(angle)*fromRadius],target,aspect<1.5?narrowFov:72*Math.PI/180);
-    const to=camera([item.x+Math.cos(angle+sweep)*toRadius,base+mix(63.19,48.91,fraction),item.z+Math.sin(angle+sweep)*toRadius],target,aspect<1.5?narrowFov:68*Math.PI/180);
+    const from=camera([item.x+Math.cos(angle)*fromRadius,base+89.6,item.z+Math.sin(angle)*fromRadius],target,aspect<1.5?narrowFov:72*Math.PI/180);
+    const to=camera([item.x+Math.cos(angle+sweep)*toRadius,base+mix(89.6,75.3,fraction),item.z+Math.sin(angle+sweep)*toRadius],target,aspect<1.5?narrowFov:68*Math.PI/180);
     const shot={kind:item.kind,movement:'orbit',subject,from,to,framedAspect:aspect,orbit:{center:[item.x,item.z],angle,sweep,fromRadius,toRadius}};
     if(clearShot(shot,nearby,subject,lamps,boundary))return shot;
   }

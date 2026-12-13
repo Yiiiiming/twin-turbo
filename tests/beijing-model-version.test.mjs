@@ -10,12 +10,14 @@ import { addCityLandmark, cityLandmarkPlacements } from '../src/city-scenery.js'
 // 2026-12-13: “北京完全重新建一遍 精致一点！” supersedes those visual
 // fingerprints. Reviewed 23 production models, including the drive-through
 // stadium. The route and the separate collision fingerprints stay frozen.
+// Follow-up realism and anti-flicker review on 2026-12-13 changes only
+// Tiananmen, Temple of Heaven and the National Stadium below.
 // Preserve command order and round numeric arguments to six decimal places.
 // There is deliberately no automatic baseline-update mode. An intentional
 // model revision needs explicit review of the new geometry and its baseline.
 const ACCEPTED_MODELS = [
-  ['temple-of-heaven', 3053, '0ae8f64d1dc2c6a9e22aab5d1cad9ccd74e32d9a4a3dedcaf75e9054ace4770a'],
-  ['palace-gate', 4131, '85e283f6488bfd79d95ad4176c5f61477821ef25ec9df9c737549864b7b31857'],
+  ['temple-of-heaven', 3557, '9196e5cbe0862044e8b368416f82dcefe00c2e19bd28e94d847f760481ecef7d'],
+  ['palace-gate', 4301, '12dfc762b09650c016a039bc0213cf4bae3c304e09ac7b2b9fc8719af51f0f17'],
   ['beijing-paifang', 2524, '439979909ee1f0e259c18a45590237cb3939e5b2103851cd4671dae7934bf6cb'],
   // 2026-10-20: explicitly requested mandatory drive-through stadium; reviewed
   // hollow bowl, red seats, steel shell, two open portals and solid infield rail.
@@ -23,7 +25,7 @@ const ACCEPTED_MODELS = [
   // football goals. Adds two open physical goals/nets, pitch markings, seat
   // backs, recessed stair entrances, railings, dugouts and a match scoreboard.
   // The 2026-12-13 stadium retains those features and adds the illuminated shell.
-  ['beijing-birds-nest', 5381, 'b924b0d9574949219dd7deff2714f90851eb5a89ce355044e335eca2dd57d502'],
+  ['beijing-birds-nest', 5381, '9e77dc1b9472cb0dacff5ce1d173ed9f240aef3d73d63d2c752b094851281bc1'],
   ['beijing-water-cube', 2250, '969b2b8249f51773f6c950cbc064565bf728985a611664a5cca0c8c96f61f574'],
   ['beijing-ncpa', 1679, '581484901045e301f6d776c1f48e2e1c0c2295f350b3b90b63eab3f01e4f1715'],
   ['beijing-cctv', 795, 'c3ef8478ec7289cff4737b0d7822c6367a1239e5cc5fb07c9e93c8d187fdf0af'],

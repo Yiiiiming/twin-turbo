@@ -1,6 +1,7 @@
 // UT's limestone tower, four clocks and orange crown are inspired by the
 // university's own history: https://news.utexas.edu/2018/10/04/whats-the-story-behind-the-tower/
 // Compact game-world models, not a survey reconstruction or current renovation.
+import { frame as frontage, details, word } from './london-west-end.js';
 const TAU=Math.PI*2;
 const colors={stone:'#d8cbb0',trim:'#eee3cc',shadow:'#b8a890',glass:'#405451',orange:'#bd571f',white:'#f0eee4',mask:'#6d7777'};
 const normalize=v=>{const n=Math.hypot(...v)||1;return v.map(x=>x/n);};
@@ -27,9 +28,9 @@ function beam(mesh,a,b,width,color) {
     halfDepth:width/2,angle:Math.atan2(b[2]-a[2],b[0]-a[0]),minHeight:Math.min(a[1],b[1])-width/2,maxHeight:Math.max(a[1],b[1])+width/2});
 }
 
-function faceDisk(mesh,center,right,normal,radius,color,sides=48) {
+function faceDisk(mesh,center,right,normal,radius,color,glow,sides=48) {
   const point=a=>center.map((n,i)=>n+right[i]*Math.cos(a)*radius+(i===1?Math.sin(a)*radius:0));
-  for(let i=0;i<sides;i++)mesh.triangle(center,point(i/sides*TAU),point((i+1)/sides*TAU),color,.08,normal);
+  for(let i=0;i<sides;i++)mesh.triangle(center,point(i/sides*TAU),point((i+1)/sides*TAU),color,glow,normal);
 }
 
 function universityTower(mesh,item) {
@@ -45,15 +46,18 @@ function universityTower(mesh,item) {
   // Deep vertical reveals, grouped windows and horizontal stone joints.
   for(const side of [-1,1])for(const column of [-12,0,12]){
     box(column,133,side*21.3,6,173,.8,shadow);box(side*21.3,133,column,.8,173,6,shadow);
-    for(let y=52;y<=207;y+=14){box(column,y,side*21.9,4.2,8.5,.7,glass);box(side*21.9,y,column,.7,8.5,4.2,glass);}
+    for(let y=52;y<=207;y+=14){
+      const bright=(y+column+side)%5!==0,light=bright?'#ffb45b':'#5d9abb',glow=bright?.64:.29;
+      box(column,y,side*21.9,4.2,8.5,.7,light,glow);box(side*21.9,y,column,.7,8.5,4.2,light,glow);
+    }
   }
   for(const y of [46,89,132,175,218])box(0,y,0,45,2.2,45,trim);
   box(0,225,0,50,7,50,trim);box(0,245,0,45,35,45,stone);
   for(const faceAngle of [0,Math.PI/2,Math.PI,Math.PI*1.5]){
     const a=item.angle+faceAngle,normal=[Math.cos(a),0,Math.sin(a)],right=[-Math.sin(a),0,Math.cos(a)];
     const center=[item.x+normal[0]*22.8,246,item.z+normal[2]*22.8];
-    faceDisk(mesh,center,right,normal,13,'#b99a53');
-    const front=center.map((n,i)=>n+normal[i]*.2);faceDisk(mesh,front,right,normal,11.6,'#f4ecd8');
+    faceDisk(mesh,center,right,normal,13,'#e09438',.64);
+    const front=center.map((n,i)=>n+normal[i]*.2);faceDisk(mesh,front,right,normal,11.6,'#ffefd5',.8);
     for(let tick=0;tick<12;tick++){
       const t=tick/12*TAU,p=r=>front.map((n,i)=>n+right[i]*Math.sin(t)*r+(i===1?Math.cos(t)*r:0)+normal[i]*.25);
       beam(mesh,p(9.2),p(10.6),tick%3===0?.85:.48,'#33413f');
@@ -63,15 +67,72 @@ function universityTower(mesh,item) {
     }
   }
   box(0,265,0,54,6,54,trim);box(0,271,0,49,6,49,shadow);
-  box(0,280,0,33,17,33,orange,.15);
+  box(0,280,0,33,17,33,'#ff691a',.84);
   for(const side of [-1,1])for(const f of [-20,-10,0,10,20]){
     box(f,279,side*20,3.5,15,3.5,trim);if(Math.abs(f)!==20)box(side*20,279,f,3.5,15,3.5,trim);
   }
-  box(0,289,0,50,5,50,trim);box(0,294,0,44,5,44,orange,.18);
-  box(0,299,0,38,5,38,'#a6532b',.1);box(0,303.5,0,30,4,30,trim);
+  box(0,289,0,50,5,50,trim);box(0,294,0,44,5,44,orange,.74);
+  box(0,299,0,38,5,38,'#fe7421',.84);box(0,303.5,0,30,4,30,trim);
   // Four entrance pilasters and a stone porch remain solid at car height.
   for(const f of [-16,-5,5,16])box(f,11,-40,3.6,16,3.2,trim);
   box(0,20,-40,41,4,4,trim);
+  details(mesh,()=>{
+    // Simultaneous light on all four clock faces. The narrow vertical
+    // fluting continues down to the library, ending in stone relief.
+    const gold='#ffab47',white='#ffe7be',copper='#a44720';
+    for(const [y,w,c] of [[35,51,gold],[43,47,white],[221,49,gold],[228,51,white],[263,55,gold],[269,51,gold],[289,51,white],[304,31,gold]])box(0,y,0,w,1.45,w,c,.74);
+    for(let i=0;i<4;i++){
+      const f=frontage(mesh,{...item,angle:item.angle+i*TAU/4});
+      for(const s of [-1,1]){
+        f.box(s*20.25,134,-22.6,1.3,169,1,copper,.55);
+        f.box(s*17.4,134,-21.45,1,169,.7,gold,.51);
+        f.box(s*19,245,-23.3,2.4,32,2.4,'#c68a66');
+        f.box(s*19,245,-24.8,1.25,31,1,gold,.76);
+        f.box(s*19,259,-24,4.8,2,3.6,white,.59);
+      }
+      for(const x of [-12,0,12])for(let y=52;y<=207;y+=14){
+        f.quad([x-2.2,y+1,-22.8],[x+2.2,y+1,-22.8],[x+2.2,y+1.7,-22.8],[x-2.2,y+1.7,-22.8],copper,.2);
+      }
+      for(const x of [-15,-5,5,15]){
+        f.box(x,279,-18,5.7,11,2,'#ff9033',.84);
+        f.box(x,279,-19.3,1.6,9.7,.95,white,.84);
+      }
+      if(i%2===1){
+        const inlay=(x,y,z,w,h,c,g=0)=>f.quad([x-w/2,y-h/2,z],[x+w/2,y-h/2,z],[x+w/2,y+h/2,z],[x-w/2,y+h/2,z],c,g);
+        for(let j=0;j<5;j++){
+          const x=(j-2)*13;
+          f.box(x,13,-48.7,9.8,13,1.8,'#87674c');
+          inlay(x,13,-50.4,7.4,10,'#334250');
+          for(const dx of [-1.9,1.9])inlay(x+dx,13,-50.9,2.8,8,j%2?'#edb36d':'#64949b',.54);
+          f.box(x,20,-50.8,11,1.6,2.6,trim);
+          f.box(x,6.5,-50.8,11,1.6,2.6,trim);
+        }
+        for(const y of [10,16])f.box(0,y,-51.5,66,.65,.65,'#977453');
+        for(const x of [-20,-10,0,10,20]){
+          f.box(x,29,-49.1,6,9,1.6,'#c59b79');
+          inlay(x,29,-50.6,3.8,7,'#d49151',.48);
+        }
+      }
+      if(i%2===0){
+        f.box(0,15,-38.6,37,11,1,'#542d23');
+        for(const x of [-11,0,11])f.box(x,12,-39.3,6,10,.6,gold,.67);
+        f.box(0,21,-42.5,41,7,1.6,copper);
+        word(f,'TEXAS',0,18.7,-44,4.6,33,white,.87);
+        for(const x of [-43,-31,31,43]){
+          f.box(x,29,-29.7,7,9,1.6,'#765241');
+          f.box(x,29,-30.7,4,7,.8,'#f6bb73',.56);
+          f.box(x,24.5,-30.9,9,1.2,2,trim);
+        }
+        for(const x of [-47,-36,-25,25,36,47])f.box(x,13,-39.5,2.2,17,2,trim);
+        for(let j=0;j<4;j++)f.box(0,1+j*1.45,-50+j*2,44-j,1.55,3,'#c7af93');
+        for(const x of [-25,25]){
+          f.box(x,6,-43,6,12,7,'#b99070');
+          f.box(x,13,-43,7.5,2,8,stone);
+          f.box(x,17,-43,3,6,3,white,.7);
+        }
+      }
+    }
+  });
 }
 
 // A small smooth ellipsoid for helmets, hands and the pointed football.

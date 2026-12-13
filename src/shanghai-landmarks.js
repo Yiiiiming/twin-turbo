@@ -2,6 +2,7 @@
  * architecture pages (Four Giants, Wukang Mansion, Grand Theatre), the Shanghai
  * Museum introduction and SWFC's official project overview. Native geometry;
  * the circuit deliberately does not claim real geographic placement. */
+import { bundDetails, pearlGalleries, skylineLighting } from './shanghai-night.js';
 import { TRACK, trackPoint } from './engine.js';
 import { frame, details, beam, word, frontDisk, arch, cornice, column, pediment } from './london-west-end.js';
 import { SHANGHAI_RIVER } from './shanghai-riverfront.js';
@@ -45,8 +46,9 @@ export function shanghaiLandmarkPlacements(){
 // Recessed window faces use layered planes; closed façade walls already supply
 // their depth. This keeps hundreds of repeated small bays cheap to render.
 function window(f,x,y,z,w,h,trim,glass){
- const rect=(x,y,z,w,h,color)=>f.quad([x-w/2,y-h/2,z],[x+w/2,y-h/2,z],[x+w/2,y+h/2,z],[x-w/2,y+h/2,z],color);
- rect(x,y,z,w+3,h+3,trim);rect(x,y,z-.8,w,h,glass);
+ const rect=(x,y,z,w,h,color,glow=0)=>f.quad([x-w/2,y-h/2,z],[x+w/2,y-h/2,z],[x+w/2,y+h/2,z],[x-w/2,y+h/2,z],color,glow);
+ const lit=Math.cos(x*.25+y*.31)>.15;
+ rect(x,y,z,w+3,h+3,trim);rect(x,y,z-.8,w,h,lit?'#ffce8f':glass,lit?.61:.08);
  rect(x,y,z-1.5,.9,h,trim);rect(x,y+1,z-1.5,w,.8,trim);
  rect(x,y-h/2-2,z-1.8,w+6,2.2,trim);
 }
@@ -54,7 +56,12 @@ function sphere(f,x,y,z,r,color,rings=18,sides=40){
  const p=(a,b)=>[x+Math.cos(a)*Math.sin(b)*r,y+Math.cos(b)*r,z+Math.sin(a)*Math.sin(b)*r];
  for(let j=0;j<rings;j++)for(let i=0;i<sides;i++){
   const a=i/sides*TAU,b=(i+1)/sides*TAU,c=j/rings*Math.PI,d=(j+1)/rings*Math.PI;
-  f.quad(p(a,c),p(b,c),p(b,d),p(a,d),color);
+  if(color==='#a95265'){
+    const pink=['#ba4268','#ee7690','#d75e80','#ae3966'];
+    const tint=pink[(i+(j%2))%4];
+    f.tri(p(a,c),p(b,c),p(b,d),tint,.38);
+    f.tri(p(a,c),p(b,d),p(a,d),pink[(i+j%2+1)%4],.31);
+  }else f.quad(p(a,c),p(b,c),p(b,d),p(a,d),color);
  }
 }
 function roundBand(f,x,y,z,r,h,color,sides=48){f.cone(x,y,z,r,h,color,sides,r);}
@@ -89,6 +96,7 @@ function pearl(mesh,item){
   }
   for(const y of [242,271,300]){roundBand(f,0,y,0,25,3,silver,32);for(let i=0;i<3;i++){const a=i/3*TAU;roundBand(f,Math.cos(a)*23,y+5,Math.sin(a)*23,10,14,rose,20);}}
   f.cone(0,503,0,8,48,silver,24,5);f.cone(0,551,0,5,31,concrete,24,1);sphere(f,0,583,0,3,'#eace9d',8,12);
+  pearlGalleries(f);
   word(f,'ORIENTAL PEARL',0,26,-62,5,98,'#ebd3bf');
  });
 }
@@ -98,8 +106,8 @@ function shanghaiTower(mesh,item){
  details(mesh,()=>{
   const levels=35,sides=32,p=(i,j,extra=0)=>{const t=j/levels,a=i/sides*TAU+t*2.05,r=(77-36*t)*(1+.13*Math.cos(i/sides*TAU*3))+extra;return [Math.cos(a)*r,9+t*537,Math.sin(a)*r];};
   for(let j=0;j<levels;j++)for(let i=0;i<sides;i++){
-   const color=i%8===0?'#d0dfe0':i%4===0?'#58859a':glass;
-   f.quad(p(i,j),p(i+1,j),p(i+1,j+1),p(i,j+1),color,.03);
+   const color=i%8===0?'#c1ebff':i%4===0?'#4571a1':(j+2*i)%9<2?'#a0cce6':glass;
+   f.quad(p(i,j),p(i+1,j),p(i+1,j+1),p(i,j+1),color,i%8===0?.65:j>32?.49:.08);
    if(j%3===0){const a=p(i,j,1),b=p(i+1,j,1);f.quad(a,b,[b[0],b[1]+1.1,b[2]],[a[0],a[1]+1.1,a[2]],edge);}
   }
   for(let i=0;i<sides;i++)f.tri([0,550,0],p(i,levels),p(i+1,levels),'#b6cdd1');
@@ -127,6 +135,7 @@ function swfc(mesh,item){
  }
  f.box(0,440,0,63,8,48,light);
  details(mesh,()=>{
+  skylineLighting(f,item.kind);
   f.box(0,352,0,78,8,60,light);f.box(0,436,-24.8,60,3,1,dark);
   for(const sign of [-1,1])beam(mesh,f.p(sign*23,357,-28),f.p(sign*16,435,-24),2.2,light);
  });
@@ -143,6 +152,7 @@ function jinMao(mesh,item){
   }
   for(let i=0;i<5;i++)f.cone(0,299+i*7,0,26-i*4.1,7,silver,8,24-i*4.1,Math.PI/8);
   f.cone(0,334,0,5.5,34,silver,16,.7);
+  skylineLighting(f,item.kind);
  });
 }
 function clock(f,x,y,z,r){
@@ -172,7 +182,8 @@ function hsbc(mesh,item){
  details(mesh,()=>{
   for(const y of [31,66,101])for(let x=-103;x<=103;x+=23)window(f,x,y,-48,11,20,trim,glass);
   for(const x of [-83,-50,-17,17,50,83])column(f,x,10,-58,92,6.6,trim,'#b0a38c');
-  cornice(f,0,121,8,239,116,trim);f.box(0,135,-56,194,18,26,stone);word(f,'THE BUND',0,132,-70,7.2,129,'#7c6c4f');
+  cornice(f,0,121,8,239,116,trim);f.box(0,135,-56,194,18,26,stone);word(f,'THE BUND',0,132,-70,7.2,129,'#7c6c4f',.08);
+  bundDetails(mesh,item,f);
   // Copper dome over a circular columned drum.
   for(let i=0;i<24;i++){const a=i/24*TAU;f.cone(Math.cos(a)*39,132,8+Math.sin(a)*39,2.2,22,trim,12,2.2);}
   for(let j=0;j<16;j++){const a=j/16*Math.PI/2,b=(j+1)/16*Math.PI/2;f.cone(0,153+Math.sin(a)*40,8,Math.cos(a)*44,Math.max(.15,(Math.sin(b)-Math.sin(a))*40),dome,40,Math.max(.2,Math.cos(b)*44));}
@@ -277,8 +288,25 @@ function wukang(mesh,item){
    beam(mesh,f.p(-136,y,-48),f.p(107,y,69),j===1?5:2.4,stone);
   }
   for(let x=-119;x<=119;x+=26){arch(f,x,9,-48,17,24,stone,'#5b5850');for(const y of [52,76,100,124,146])window(f,x,y,-48.5,11,14,stone,glass);}
+  // The short return of the wedge faces the start. Its five-bay arcade
+  // continues the stone string courses around to the diagonal elevation.
+  const corner=f.p(121.5,0,10.5);
+  const end=frame(mesh,{x:corner[0],z:corner[2],angle:item.angle+Math.atan2(115,-29)});
+  for(const y of levels)end.box(0,y,-1.65,119,y===39?4.8:2.4,3,stone);
+  for(let i=-2;i<=2;i++){
+    const x=i*22;
+    arch(end,x,9,-1,16,24,stone,'#48404a');
+    for(const y of [52,76,100,124,146])window(end,x,y,-1.1,11,14,stone,glass);
+    end.box(x,40,-4,20,1.85,8,stone);
+    end.box(x,46,-7,20,1,1,dark);
+  }
+  for(let i=-13;i<=13;i++){
+    const x=i*4;
+    end.quad([x-.42,40,-7],[x+.42,40,-7],[x+.42,46,-7],[x-.42,46,-7],dark);
+  }
   // Continuous balcony and wrought-iron rails on the two elevations.
-  for(let x=-120;x<=120;x+=13)f.box(x,43,-51,1,8,1,dark);f.box(0,47,-51,256,1.4,1.4,dark);
+  for(let x=-120;x<=120;x+=13)f.quad([x-.5,39,-51],[x+.5,39,-51],[x+.5,47,-51],[x-.5,47,-51],dark);
+  f.box(0,47,-51,256,1.4,1.4,dark);
   for(const y of [78,102,126])for(let x=-112;x<122;x+=52){f.box(x,y-9,-52,19,2,8,stone);f.box(x,y-6,-56,19,1,1,dark);}
   const a=poly[0],b=poly[2],length=Math.hypot(b[0]-a[0],b[1]-a[1]),angle=Math.atan2(b[1]-a[1],b[0]-a[0]);
   for(let i=1;i<10;i++){

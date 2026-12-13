@@ -318,6 +318,7 @@ function ringRail(mesh,f,r,y){
  for(let i=0;i<count;i++){
   const a=i/count*TAU,b=(i+1)/count*TAU;
   const p=(v,dy)=>[Math.cos(v)*r,y+dy,Math.sin(v)*r];
+  if(Math.abs(Math.cos((a+b)/2))<.154)continue;
   f.cone(...p(a,0),1.4,12,C.white,6,1.4);
   f.cone(...p(a,12),1.65,2,H.marble,6,0);
   for(const h of [3,10])line(mesh,f,p(a,h),p(b,h),1.5,C.white);
@@ -340,6 +341,20 @@ function temple(mesh,item){const f=frame(mesh,item);
    bracketBand(q,0,81,-2,15.25);
    if(i%3===0)lantern(q,0,76,-11,4.9);
   }
+  // Raised white marble risers and pierced stone panels. Clear the
+  // axial flights of steps where the rail would otherwise cross them.
+  for(const [j,r]of [112,98,85].entries()){
+   const p=(i,rad,y)=>[Math.cos(i*TAU/48)*rad,j*8+8+y,Math.sin(i*TAU/48)*rad];
+   for(let i=0;i<48;i++){
+    const axial=Math.abs(Math.cos((i+.5)*TAU/48))<.154;
+    const inner=j===2?56:r-14;
+    f.quad(p(i,r,0),p(i+1,r,0),p(i+1,inner,0),p(i,inner,0),i%2?C.white:'#e6e0d4');
+    if(!axial){
+     f.quad(p(i+.1,r-2.1,4),p(i+.9,r-2.1,4),p(i+.9,r-2.1,9),p(i+.1,r-2.1,9),H.marble);
+     f.quad(p(i+.2,r-1.6,6.5),p(i+.5,r-1.6,8.6),p(i+.8,r-1.6,6.5),p(i+.5,r-1.6,4.4),'#bbaf9e');
+    }
+   }
+  }
   for(const [y,r]of[[108,44],[157,32]]){
    f.cone(0,y-10,0,r-1,10,H.lacquer,48,r);
    f.cone(0,y,0,r,20,H.jade,48,r);
@@ -347,10 +362,14 @@ function temple(mesh,item){const f=frame(mesh,item);
    f.cone(0,y+18.5,0,r+.3,1.5,H.gilt,48,r+.3);
    for(let i=0;i<24;i++){
     const a=i/24*TAU;
-    const point=(b,h)=>[Math.cos(b)*(r+.84),y+h,Math.sin(b)*(r+.84)];
+    const point=(b,h,offset=.84)=>[Math.cos(b)*(r+offset),y+h,Math.sin(b)*(r+offset)];
+    const turn=a+TAU/24;
+    for(const v of [3.2,16.8])f.quad(point(a,v,1),point(turn,v,1),point(turn,v+1.1,1),point(a,v+1.1,1),H.teal,.3);
+    const left=a+.055,right=turn-.055;
+    f.quad(point(left,10,1.3),point(a+TAU/48,15,1.3),point(right,10,1.3),point(a+TAU/48,5,1.3),H.gilt,.38);
     f.box(...point(a,10),2.5,19,2.5,H.gilt);
     const mid=a+TAU/48,angle=TAU/72;
-    f.quad(point(mid-angle,10),point(mid,16),point(mid+angle,10),point(mid,4),H.amber,.67);
+    f.quad(point(mid-angle*.54,10,1.85),point(mid,13,1.85),point(mid+angle*.54,10,1.85),point(mid,7,1.85),H.ink,.16);
    }
   }
   roundRoof(f,87,77,40);roundRoof(f,134,63,40);roundRoof(f,179,48,49,C.blue,64,6);
@@ -358,7 +377,18 @@ function temple(mesh,item){const f=frame(mesh,item);
   f.cone(0,231,0,4,4,H.lamp,24,6.3);
   f.cone(0,235,0,6.3,4,H.gilt,24,4);
   f.cone(0,239,0,4,7,H.lamp,24,0);
-  for(const side of [-1,1])for(let i=0;i<7;i++)f.box(0,(i+1)*1.7,side*(108-i*3),27,(i+1)*3.4,4,C.white);
+  for(const side of [-1,1]){
+   const run=(x,y,z)=>[x,y,z*side];
+   for(let i=0;i<10;i++){
+    const z=113.7-i*3.45,y=(i+1)*2.41;
+    f.quad(run(-12,y,z),run(12,y,z),run(12,y,z-3.45),run(-12,y,z-3.45),H.marble);
+    f.quad(run(-12,y-2.41,z),run(12,y-2.41,z),run(12,y,z),run(-12,y,z),C.stone);
+   }
+   for(const x of [-12,0,12]){
+    f.quad(run(x-1.1,3,114),run(x+1.1,3,114),run(x+1.1,26,79),run(x-1.1,26,79),C.white);
+    if(x)f.quad(run(x,0,114),run(x,4,114),run(x,26,79),run(x,0,79),C.stone);
+   }
+  }
  });}
 function palace(mesh,item){
  const f=frame(mesh,item);
@@ -393,6 +423,28 @@ function palace(mesh,item){
    f.box(x,77,-23,25,3,6,C.white);
    for(const s of [-1,1])frontDisk(f,x+8*s,78,-26.5,3.45,H.marble,.22,12);
    f.cone(x,80,-23,4,7,C.white,12,1);
+  }
+  // A coursed stone plinth and deep reveals behind each gate leaf.
+  for(const x of [-87,-43,0,43,87]){
+   for(const s of [-1,1]){
+    const a=10.45*s,b=12.55*s;
+    f.quad([x+a,7,-45.2],[x+b,7,-47.2],[x+b,23,-47.2],[x+a,23,-45.2],'#985437');
+    strip(f,x+s*4.6,19,-45.28,8.7,20,'#8d3023');
+    strip(f,x+s*3,17,-46.1,1.3,4,H.gilt,.4);
+   }
+   for(let i=0;i<18;i++){
+    const arc=(k,r,z)=>[x+Math.cos(k*Math.PI/18)*r,23.5+Math.sin(k*Math.PI/18)*r,z];
+    f.quad(arc(i,10.4,-45.4),arc(i+1,10.4,-45.4),arc(i+1,12.5,-47.45),arc(i,12.5,-47.45),i%2?'#c7b18e':'#a88d70');
+   }
+  }
+  for(const s of [-1,1]){
+   for(const x of [21.5,65,109]){
+    for(let j=0;j<4;j++)strip(f,x*s,9+j*2.6,-43.55,j%2?14:15,2.15,j%2?'#a18574':'#bba48d');
+   }
+   for(let j=0;j<13;j++){
+    const z=-40+j*6.5;
+    f.quad([s*128,7,z],[s*128,15,z],[s*128,15,z+6],[s*128,7,z+6],'#b89b85');
+   }
   }
   f.box(0,103,-41,97,15,7,H.gilt,.34);
   sign(f,'TIANANMEN',0,103,-45,94);

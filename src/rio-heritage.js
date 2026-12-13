@@ -22,6 +22,16 @@ export const RIO_HERITAGE_LANDMARKS=Object.freeze([
  meta('rio-vista-chinesa','Vista Chinesa','中国观景亭',150,150,115,['open hexagonal pavilion','upturned double eaves','bamboo-like columns','stone lookout terrace']),
 ]);
 const cross=(f,x,y,z,size=9)=>{f.box(x,y,z,1.5,size,1.5,C.gold);f.box(x,y+size*.12,z,size*.62,1.3,1.5,C.gold);};
+function paneledDoors(k,x,b,z,h,color){
+ for(const s of [-1,1]){
+  for(let i=0;i<3;i++){
+   const cx=x+s*3,y=b+h*(i+.5)/3;
+   k.panel(cx,y,z,5.1,h/3-.55,C.gold,.42);
+   k.panel(cx,y,z-.18,4.2,h/3-1.45,color,.21);
+  }
+  k.panel(x+s*.88,b+h*.5,z-.42,.61,h*.25,C.gold,.83);
+ }
+}
 function tower(k,x,z,y,h,w=25,pointed=false){
  const {f}=k;f.box(x,y+h/2,z,w,h,w,C.cream);
  k.detail(()=>{for(const [dx,dz,a]of[[0,-w/2-.3,0],[w/2+.3,0,Math.PI/2],[0,w/2+.3,Math.PI],[-w/2-.3,0,-Math.PI/2]])k.face(x+dx,z+dz,a).arch(0,y+h-26,0,w*.44,19,false,C.dark);
@@ -35,7 +45,7 @@ function cathedral(mesh,item){
  k.detail(()=>{const point=(a,y,r)=>[-22+Math.cos(a)*r,y,Math.sin(a)*r];
   for(let row=0;row<16;row++){const y=8+row*10.8,r=82-(y-4)/181*58;for(let i=0;i<48;i++){const a=i/48*TAU,b=(i+1)/48*TAU;f.quad(point(a,y,r+.35),point(a,y+2,r-.29),point(b,y+2,r-.29),point(b,y,r+.35),row%2?C.stone:C.cream);}}
   for(let i=0;i<32;i++){const a=i/32*TAU;k.beam(point(a,6,82.2),point(a,185,24.2),.9,C.cream);}
-  for(let j=0;j<4;j++){const a=j*Math.PI/2;for(let band=0;band<18;band++){const y=9+band*9.4,r=82-(y-4)/181*58,yy=y+8.2,rr=82-(yy-4)/181*58,half=.085;f.quad(point(a-half,y,r+.8),point(a-half,yy,rr+.8),point(a+half,yy,rr+.8),point(a+half,y,r+.8),['#3e7590','#ad7a4e','#608968','#8f5d76'][j]);}}
+  for(let j=0;j<4;j++){const a=j*Math.PI/2;for(let band=0;band<18;band++){const y=9+band*9.4,r=82-(y-4)/181*58,yy=y+8.2,rr=82-(yy-4)/181*58,half=.085;f.quad(point(a-half,y,r+.8),point(a-half,yy,rr+.8),point(a+half,yy,rr+.8),point(a+half,y,r+.8),['#3e7590','#ad7a4e','#608968','#8f5d76'][j],band%3?.83:.65);}}
   f.cone(-22,185,0,24,3,C.cream,48,24);for(let i=0;i<48;i++){const a=i/48*TAU,b=(i+1)/48*TAU;f.tri([-22,188,0],point(b,188,24),point(a,188,24),C.shadow);}
   f.box(-22,13,-80,41,18,5,C.bronze);for(let x=-38;x<=-6;x+=6)for(const y of [9,15,21])k.panel(x,y,-82.6,3.8,3.2,C.shadow);
   for(const x of [82,102]){f.box(x,100,8,3,192,4,C.stone);k.beam([x,196,8],[92,213,8],2.8,C.cream);}
@@ -70,6 +80,7 @@ function gloria(mesh,item){
   for(let i=0;i<8;i++){const a=i/8*TAU+Math.PI/8,xx=Math.cos(a)*38,zz=13+Math.sin(a)*38;k.beam([xx,19,zz],[xx,89,zz],2,C.shadow);}
   for(const side of [-1,1]){const g=k.face(side*35,12,side*Math.PI/2);for(const x of [-15,15])g.arch(x,37,-.5,12,28,false,C.blue);}
   k.arch(0,20,-55.9,13,28,false,C.bronze);k.window(0,71,-55.9,11,14,C.blue);for(const x of [-13,13])k.panel(x,52,-56.1,3,68,C.shadow);for(const y of [18,52,84])k.panel(0,y,-56.2,29,2.5,C.shadow);
+  paneledDoors(k,0,20,-56.7,21,C.bronze);
   for(let i=0;i<8;i++)f.box(0,1+i*2,-63+i*3,39-i*1.6,2,6,C.stone);for(const x of [-44,44])f.box(x,20,-16,3,7,75,C.cream);
  });
 }
@@ -115,7 +126,7 @@ function historyMuseum(mesh,item){
  const k=parisKit(mesh,item),{f}=k,ochre='#b89c68';k.base(216,146);
  f.box(0,31,-48,207,54,33,ochre);for(const x of [-88,88])f.box(x,31,9,31,54,111,ochre);f.box(0,31,57,207,54,25,ochre);f.box(0,40,-48,43,72,38,C.cream);
  k.detail(()=>{k.roof(0,58,-48,211,37,22,C.roof);k.roof(0,58,57,211,29,20,C.roof);for(const x of [-88,88])k.roof(x,58,9,35,111,20,C.roof);
-  for(let x=-88;x<=88;x+=22){const front=x===0?-67.4:-65;k.arch(x,7,front,13,27,false,C.dark);k.window(x,45,front-.2,11,13);}
+  for(let x=-88;x<=88;x+=22){const front=x===0?-67.4:-65;k.arch(x,7,front,13,27,false,C.dark);k.window(x,45,front-.2,11,13);paneledDoors(k,x,7,front-.7,20,C.dark);}
   k.pediment(0,77,-68,49,25,10);k.cornice(0,76,-49,47,41);k.rose(0,86,-68.4,7);cross(f,0,106,-48,8);
   for(const side of [-1,1]){const outer=k.face(side*104,4,side*Math.PI/2),inner=k.face(side*72,4,-side*Math.PI/2);for(const x of [-30,0,30]){outer.window(x,36,-.4,13,24);inner.arch(x,8,-.4,16,33);}}
   for(const x of [-55,-25,25,55])k.face(x,44,Math.PI).arch(0,8,-.3,12,25);

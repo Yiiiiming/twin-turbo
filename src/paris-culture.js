@@ -18,22 +18,29 @@ const definitions=[
  ['moulin-rouge','Moulin Rouge','红磨坊',150,105,150,['red windmill','four lattice sails','illuminated cabaret marquee'],'https://www.moulinrouge.fr/le-moulin-rouge/lhistoire/grandes-periodes/'],
 ];
 export const PARIS_CULTURE=Object.freeze(definitions.map(([kind,label,nameZh,width,depth,height,features,source])=>Object.freeze({kind,label,nameZh,width,depth,height,radius:Math.hypot(width,depth)/2+8,family:'culture',features:Object.freeze(features),source})));
-const C={stone:'#b6a88d',light:'#d0bea0',shade:'#776f60',slate:'#374550',iron:'#34434b',glass:'#496977',steel:'#9ba9a9',gold:'#c29b58',red:'#9d3b38',green:'#386653'};
-function panel(f,x,y,z,w,h,c,em=0){f.quad([x-w/2,y-h/2,z],[x-w/2,y+h/2,z],[x+w/2,y+h/2,z],[x+w/2,y-h/2,z],c,em);}
-function rod(f,a,b,w,c){
+const C={stone:'#d4b18b',light:'#ffe1ac',shade:'#776f60',slate:'#374550',iron:'#34434b',glass:'#496977',steel:'#9ba9a9',gold:'#c29b58',red:'#9d3b38',green:'#386653'};
+function panel(f,x,y,z,w,h,c,em=c===C.light?.43:c===C.gold?.77:0){f.quad([x-w/2,y-h/2,z],[x-w/2,y+h/2,z],[x+w/2,y+h/2,z],[x+w/2,y-h/2,z],c,em);}
+function rod(f,a,b,w,c,g=c===C.steel?.43:c===C.iron?.09:.68){
  const delta=b.map((n,i)=>n-a[i]),length=Math.hypot(...delta);if(length<1e-6)return;
  const axis=delta.map(n=>n/length),ref=Math.abs(axis[1])>.9?[1,0,0]:[0,1,0];
  const cross=(p,q)=>[p[1]*q[2]-p[2]*q[1],p[2]*q[0]-p[0]*q[2],p[0]*q[1]-p[1]*q[0]],raw=cross(axis,ref),v=raw.map(n=>n/Math.hypot(...raw));
- for(const n of [v,cross(axis,v)])f.quad(a.map((p,i)=>p-n[i]*w/2),b.map((p,i)=>p-n[i]*w/2),b.map((p,i)=>p+n[i]*w/2),a.map((p,i)=>p+n[i]*w/2),c);
+ for(const n of [v,cross(axis,v)])f.quad(a.map((p,i)=>p-n[i]*w/2),b.map((p,i)=>p-n[i]*w/2),b.map((p,i)=>p+n[i]*w/2),a.map((p,i)=>p+n[i]*w/2),c,g);
 }
 function base(f,w,d,c=C.shade){f.box(0,2,0,w,4,d,c);}
-function sign(f,text,x,y,z,w,h=5,c=C.light){panel(f,x,y,z,w+6,h+5,C.iron);word(f,text,x,y-h/2,z-.35,h,w,c,.08);}
-function win(f,x,y,z,w,h){panel(f,x,y,z,w+2,h+3,C.light);panel(f,x,y,z-.25,w,h,C.glass);panel(f,x,y,z-.5,.7,h,C.shade);panel(f,x,y+1,z-.5,w,.7,C.shade);}
+function sign(f,text,x,y,z,w,h=5,c=C.light){panel(f,x,y,z,w+6,h+5,C.iron);word(f,text,x,y-h/2,z-.35,h,w,c,.88);
+ for(const s of [-1,1])panel(f,x,y+s*(h/2+2),z-.25,w+6,.72,'#ffcc86',.79);}
+function win(f,x,y,z,w,h){panel(f,x,y,z,w+2,h+3,C.light);panel(f,x,y,z-.25,w,h,['#ffe0a6','#d8bcfa','#ffb259'][Math.abs(Math.round(x+y))%3],.77);panel(f,x,y,z-.5,.7,h,C.shade);panel(f,x,y+1,z-.5,w,.7,C.shade);}
 function arch(f,x,b,z,w,h,trim=C.light,glass=C.glass){
- const r=w/2,sy=b+h-r;panel(f,x,(b+sy)/2,z,w,sy-b,glass);
+ const r=w/2,sy=b+h-r;
+ const c=glass===C.glass?'#ffbf81':glass;
+ panel(f,x,(b+sy)/2,z,w,sy-b,c,.64);
+ for(const s of [-1,1]){
+  panel(f,x+s*w*.25,(b+sy)/2,z-.47,1,sy-b,C.iron);
+  rod(f,[x,sy,z-.5],[x+s*r*.65,sy+r*.74,z-.5],1,C.light);
+ }
  for(let i=0;i<10;i++){const a=i/10*Math.PI,t=(i+1)/10*Math.PI;
-  f.tri([x,sy,z],[x+Math.cos(a)*r,sy+Math.sin(a)*r,z],[x+Math.cos(t)*r,sy+Math.sin(t)*r,z],glass);
-  f.quad([x+Math.cos(a)*r,sy+Math.sin(a)*r,z-.3],[x+Math.cos(t)*r,sy+Math.sin(t)*r,z-.3],[x+Math.cos(t)*(r+2),sy+Math.sin(t)*(r+2),z-.3],[x+Math.cos(a)*(r+2),sy+Math.sin(a)*(r+2),z-.3],trim);
+  f.tri([x,sy,z],[x+Math.cos(a)*r,sy+Math.sin(a)*r,z],[x+Math.cos(t)*r,sy+Math.sin(t)*r,z],i%2?c:'#d47960',.73);
+  f.quad([x+Math.cos(a)*r,sy+Math.sin(a)*r,z-.3],[x+Math.cos(t)*r,sy+Math.sin(t)*r,z-.3],[x+Math.cos(t)*(r+2),sy+Math.sin(t)*(r+2),z-.3],[x+Math.cos(a)*(r+2),sy+Math.sin(a)*(r+2),z-.3],trim,.69);
  }
  for(const s of [-1,1])panel(f,x+s*(r+1),(b+sy)/2,z-.3,2,sy-b,trim);
  panel(f,x,b+h*.43,z-.6,.8,h*.82,C.iron);panel(f,x,sy,z-.6,w,.8,C.iron);
@@ -45,7 +52,7 @@ function mansard(f,x,y,z,w,d,h){
  for(let dx=-w*.36;dx<=w*.36;dx+=18){panel(f,x+dx,y+h*.37,z-d*.44,7,9,C.light);panel(f,x+dx,y+h*.37,z-d*.44-.25,4,6,C.glass);}
 }
 function statue(f,x,y,z,h=15){f.cone(x,y,z,h*.14,h*.63,C.light,8,h*.08);f.cone(x,y+h*.66,z,h*.1,h*.19,C.light,8,h*.08);rod(f,[x,y+h*.46,z],[x+h*.23,y+h*.69,z],h*.1,C.light);}
-function clock(f,x,y,z,r){frontDisk(f,x,y,z,r,C.light,0,24);frontDisk(f,x,y,z-.22,r*.83,'#e0d3b7',0,24);for(let i=0;i<12;i++){const a=i/12*TAU;rod(f,[x+Math.sin(a)*r*.69,y+Math.cos(a)*r*.69,z-.5],[x+Math.sin(a)*r*.79,y+Math.cos(a)*r*.79,z-.5],.65,C.iron);}rod(f,[x,y,z-.7],[x-r*.4,y+r*.25,z-.7],1,C.iron);rod(f,[x,y,z-.72],[x+r*.1,y+r*.61,z-.72],.8,C.iron);}
+function clock(f,x,y,z,r){frontDisk(f,x,y,z,r,C.light,0,24);frontDisk(f,x,y,z-.22,r*.83,'#e0d3b7',.97,24);for(let i=0;i<12;i++){const a=i/12*TAU;rod(f,[x+Math.sin(a)*r*.69,y+Math.cos(a)*r*.69,z-.5],[x+Math.sin(a)*r*.79,y+Math.cos(a)*r*.79,z-.5],.65,C.iron);}rod(f,[x,y,z-.7],[x-r*.4,y+r*.25,z-.7],1,C.iron);rod(f,[x,y,z-.72],[x+r*.1,y+r*.61,z-.72],.8,C.iron);}
 function solidCircle(mesh,f,x,b,z,r,h){if(mesh.colliders){const p=f.p(x,b,z);mesh.colliders.push({id:`prop-${mesh.colliders.length}`,type:'circle',x:p[0],y:p[2],radius:r,minHeight:p[1],maxHeight:p[1]+h});}}
 
 
@@ -87,9 +94,14 @@ function pompidou(mesh,item){
    for(const y of [22,70,118])rod(f,[x,y,65],[x+(x<0?14:-14),y,65],r*1.4,c);
   }
   // Transparent escalator skin around the familiar red diagonal circulation.
+  for(let i=-4;i<=4;i++)for(let j=0;j<6;j++){
+   const x=i*21,y=26+j*21;
+   panel(f,x,y,-43.2,13,7,['#8ad4d3','#e8cc98','#c39cc5'][Math.abs(i+j)%3],.61);
+  }
   const a=[-96,18,-61],b=[96,144,-61];rod(f,a,b,12,'#a83e3c');
   const dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy),ux=-dy/len,uy=dx/len;
   for(let i=0;i<10;i++){const aa=i/10*TAU,bb=(i+1)/10*TAU,p=(v,t)=>[v[0]+ux*Math.cos(t)*8,v[1]+uy*Math.cos(t)*8,v[2]+Math.sin(t)*8];f.quad(p(a,aa),p(a,bb),p(b,bb),p(b,aa),i%3?'#66828b':'#b1b8ae');}
+  for(const s of [-1,1])rod(f,[a[0]+ux*s*6,a[1]+uy*s*6,-67],[b[0]+ux*s*6,b[1]+uy*s*6,-67],1.88,'#ff6259',.92);
   for(let i=0;i<=12;i++){const t=i/12,q=a.map((n,k)=>n+(b[k]-n)*t);for(let j=0;j<8;j++){const aa=j/8*TAU,bb=(j+1)/8*TAU;rod(f,[q[0]+ux*Math.cos(aa)*8.3,q[1]+uy*Math.cos(aa)*8.3,q[2]+Math.sin(aa)*8.3],[q[0]+ux*Math.cos(bb)*8.3,q[1]+uy*Math.cos(bb)*8.3,q[2]+Math.sin(bb)*8.3],.7,C.steel);}}
   for(const x of [-90,-60,-30,0,30,60,90])arch(f,x,5,-43,17,21,C.steel,'#29434e');
   sign(f,'CENTRE POMPIDOU',0,162,-50,98,4.3);
@@ -105,9 +117,9 @@ function vuitton(mesh,item){
   for(let k=0;k<sails.length;k++){
    const [x,z,y,w,h,a]=sails[k],cs=Math.cos(a),sn=Math.sin(a);
    const p=(u,v)=>{const xx=u*w/2*(.75+.25*v)+v*w*.11,zz=Math.sin(v*Math.PI)*12+u*u*4+v*h*.27;return [x+cs*xx-sn*zz,y+v*h*(.5+.5*Math.cos(u*Math.PI/2)),z+sn*xx+cs*zz];};
-   for(let row=0;row<8;row++)for(let col=0;col<6;col++){const u=col/3-1,v=row/8;f.quad(p(u,v),p(u+1/3,v),p(u+1/3,v+1/8),p(u,v+1/8),['#839fa4','#729297','#a7b8b5'][k%3]);}
+   for(let row=0;row<8;row++)for(let col=0;col<6;col++){const u=col/3-1,v=row/8;f.quad(p(u,v),p(u+1/3,v),p(u+1/3,v+1/8),p(u,v+1/8),['#839fa4','#729297','#a7b8b5'][k%3],.25+.34*(row/8)+.12*Math.cos(k+col));}
    for(const u of [-1,0,1])for(let row=0;row<5;row++)rod(f,p(u,row/5),p(u,(row+1)/5),u===0?1.2:.8,k%2?C.steel:'#a89372');
-   for(const v of [.2,.6,1])rod(f,p(-1,v),p(1,v),.8,C.steel);
+   for(const v of [.2,.6,1])for(let i=-2;i<2;i++)rod(f,p(i/2,v),p((i+1)/2,v),.86,v===1?'#f9d8ae':C.steel,v===1?.83:.44);
   }
   for(const x of [-37,26]){panel(f,x,27,-54,31,37,'#3a5c67');panel(f,x,27,-54.3,1,37,C.steel);}
   f.quad([-90,4.2,-70],[90,4.2,-70],[90,4.2,-58],[-90,4.2,-58],'#598a90',.12);
@@ -121,7 +133,8 @@ function philharmonie(mesh,item){
   const profile=[[-99,10],[-94,54],[-56,100],[-24,129],[45,145],[81,94],[100,41],[95,10]];
   for(const z of [-65,64])for(let i=1;i<profile.length-1;i++)f.tri([profile[0][0],profile[0][1],z],[profile[i][0],profile[i][1],z],[profile[i+1][0],profile[i+1][1],z],z<0?'#78817f':'#697475');
   for(let i=0;i<profile.length;i++){const a=profile[i],b=profile[(i+1)%profile.length];f.quad([a[0],a[1],-65],[a[0],a[1],64],[b[0],b[1],64],[b[0],b[1],-65],i%2?'#9ba5a2':'#687477');}
-  panel(f,-9,30,-65.3,170,19,'#365460');for(let x=-83;x<=75;x+=13)panel(f,x,30,-65.6,.9,19,C.steel);
+  panel(f,-9,30,-65.3,170,19,'#6a97bc',.6);
+  for(let i=-6;i<=5;i++)panel(f,i*13-2,29,-65.55,8,15,'#ffd9a4',.54);for(let x=-83;x<=75;x+=13)panel(f,x,30,-65.6,.9,19,C.steel);
   // Separate interlocking bird silhouettes on the matte envelope.
   for(let row=0;row<4;row++)for(let col=0;col<11;col++){
    const x=-72+col*13+(row%2)*4,y=55+row*12;if(row===3&&(x<-38||x>53))continue;
@@ -129,7 +142,7 @@ function philharmonie(mesh,item){
   }
   for(let j=0;j<3;j++){
    const points=[[-81+j*6,72+j*6,-67-j*2],[-33,84+j*10,-70-j*2],[28,74+j*11,-69-j*2],[88-j*4,98+j*6,-65-j*2]];
-   for(let i=0;i<3;i++){const a=points[i],b=points[i+1];f.quad(a,b,[b[0],b[1]+5,b[2]+3],[a[0],a[1]+5,a[2]+3],j%2?'#b6c0bb':'#8eaaa9');}
+   for(let i=0;i<3;i++){const a=points[i],b=points[i+1];f.quad(a,b,[b[0],b[1]+5,b[2]+3],[a[0],a[1]+5,a[2]+3],j%2?'#f9d7ab':'#86bfff',.73);}
   }
   // Folded aluminium galleries curl around both sides of the mineral body.
   // Their crisp edge seams remain visible when the racing view passes obliquely.
@@ -151,7 +164,7 @@ function geode(mesh,item){
   const p=(lat,long)=>[Math.cos(long)*Math.cos(lat)*r,cy+Math.sin(lat)*r,Math.sin(long)*Math.cos(lat)*r];
   for(let i=0;i<slices;i++){
    const u=i/slices*TAU,v=(i+1)/slices*TAU,colors=row<6?['#657f79','#9fae9d','#748c85']:['#b4c6c3','#87a4af','#9ab7bc'];
-   if(row>0)f.tri(p(a,u),p(b,u),p(a,v),colors[(i+row)%3]);if(row<bands-1)f.tri(p(a,v),p(b,u),p(b,v),colors[(i+row+1)%3]);
+   if(row>0)f.tri(p(a,u),p(b,u),p(a,v),colors[(i+row)%3],.1+.04*row);if(row<bands-1)f.tri(p(a,v),p(b,u),p(b,v),colors[(i+row+1)%3],.12+.034*row);
   }
  }
  details(mesh,()=>{
@@ -160,6 +173,10 @@ function geode(mesh,item){
    rod(f,[Math.cos(u)*Math.cos(a)*60.2,cy+Math.sin(a)*60.2,Math.sin(u)*Math.cos(a)*60.2],[Math.cos(u)*Math.cos(b)*60.2,cy+Math.sin(b)*60.2,Math.sin(u)*Math.cos(b)*60.2],.35,'#547780');
   }
   f.quad([-74,4.2,-64],[74,4.2,-64],[74,4.2,64],[-74,4.2,64],'#3f7a86',.16);
+  for(let i=0;i<36;i++){
+   const p=(j,r)=>[Math.cos(j*TAU/36)*r,4.5,Math.sin(j*TAU/36)*r];
+   for(const r of [38,46])f.quad(p(i,r),p(i+1,r),p(i+1,r+1),p(i,r+1),r===38?'#9cdeee':'#ccbfff',.82);
+  }
   f.box(0,7,-52,37,6,24,C.shade);panel(f,0,14,-60,27,13,'#283f48');sign(f,'LA GEODE',0,24,-60.4,38,4.3);
  });
 }
@@ -170,10 +187,10 @@ function mondeArabe(mesh,item){
   // The geometric diaphragms are the facade itself, not generic office glass.
   for(let row=0;row<6;row++)for(let col=0;col<10;col++){
    const x=-78+col*17.3,y=18+row*16.1,z=-48.4;panel(f,x,y,z,15.7,14.7,'#879a9c');
-   const aperture=row%2?3.5:4.6;
+   const aperture=3.76+1.31*Math.sin(row*1.13+col*.77);
    for(let k=0;k<8;k++){const a=k/8*TAU,b=(k+1)/8*TAU;
-    f.tri([x,y,z-.25],[x+Math.cos(a)*aperture,y+Math.sin(a)*aperture,z-.25],[x+Math.cos(b)*aperture,y+Math.sin(b)*aperture,z-.25],C.iron);
-    f.tri([x+Math.cos(a)*aperture,y+Math.sin(a)*aperture,z-.4],[x+Math.cos(a+.18)*6.4,y+Math.sin(a+.18)*6.4,z-.4],[x+Math.cos(b)*aperture,y+Math.sin(b)*aperture,z-.4],k%2?'#b0b9b1':'#647f83');
+    f.tri([x,y,z-.25],[x+Math.cos(a)*aperture,y+Math.sin(a)*aperture,z-.25],[x+Math.cos(b)*aperture,y+Math.sin(b)*aperture,z-.25],k%2?'#ffc264':'#f2d39e',.73);
+    f.tri([x+Math.cos(a)*aperture,y+Math.sin(a)*aperture,z-.4],[x+Math.cos(a+.18)*6.4,y+Math.sin(a+.18)*6.4,z-.4],[x+Math.cos(b)*aperture,y+Math.sin(b)*aperture,z-.4],k%2?'#b0b9b1':'#647f83',.43);
    }
    for(const sx of [-1,1])for(const sy of [-1,1])panel(f,x+sx*5.8,y+sy*5.2,z-.2,1.6,1.6,C.iron);
   }
@@ -199,9 +216,12 @@ function bnf(mesh,item){
     for(const side of [-1,1]){
      const p=f.p(x,0,z+side*(d/2+.3)),g=frame(mesh,{...item,x:p[0],z:p[2],angle:(item.angle||0)+(side>0?Math.PI:0)});
      for(let y=12;y<188;y+=11)panel(g,0,y,-.2,w,1.1,'#c0b69b');
-     for(let dx=-w/2+4;dx<w/2;dx+=7){panel(g,dx,98,-.4,.8,182,C.steel);for(const y of [38,82,126,170])panel(g,dx,y,-.6,3.5,8,'#8e8874');}
+     for(let dx=-w/2+4;dx<w/2;dx+=7){panel(g,dx,98,-.4,.8,182,C.steel);for(const y of [38,82,126,170])panel(g,dx,y,-.6,3.5,8,Math.abs(Math.round(dx+y))%2?'#d4c4ff':'#ffc687',.72);}
     }
-    f.box(x,191,z,w+1,3,d+1,C.steel);
+    f.box(x,191,z,w+1,3,d+1,C.steel,.62);
+    for(const s of [-1,1]){
+     rod(f,[x+s*w/2,4,z+sz*(d/2+.7)],[x+s*w/2,190,z+sz*(d/2+.7)],1.05,'#b5c8fc',.81);
+    }
    }
   }
   f.box(0,4.2,0,96,.4,77,'#2b4d42');
@@ -216,7 +236,7 @@ function bnf(mesh,item){
 }
 function trainShed(f,x,z,w,d,y,h){
  const p=(a,z)=>[x+Math.cos(a)*w/2,y+Math.sin(a)*h,z];
- for(let i=0;i<12;i++){const a=i/12*Math.PI,b=(i+1)/12*Math.PI;f.quad(p(a,z-d/2),p(b,z-d/2),p(b,z+d/2),p(a,z+d/2),i%3?'#65818a':'#9ba9a4');rod(f,p(a,z-d/2),p(a,z+d/2),.75,C.iron);}
+ for(let i=0;i<12;i++){const a=i/12*Math.PI,b=(i+1)/12*Math.PI;f.quad(p(a,z-d/2),p(b,z-d/2),p(b,z+d/2),p(a,z+d/2),i%3?'#6581a1':'#9ba9a4',.41);rod(f,p(a,z-d/2),p(a,z+d/2),.75,C.iron);}
  for(const zz of [z-d/2,z,z+d/2])for(let i=0;i<12;i++){const a=i/12*Math.PI,b=(i+1)/12*Math.PI;rod(f,p(a,zz),p(b,zz),1.1,C.iron);}
 }
 function gareNord(mesh,item){
@@ -225,7 +245,10 @@ function gareNord(mesh,item){
  for(const sx of [-1,1])f.box(sx*71,35,33,76,62,57,'#71786e');
  details(mesh,()=>{
   trainShed(f,-56,30,101,66,66,33);trainShed(f,56,30,101,66,66,33);
-  for(const x of [-38,0,38])arch(f,x,7,-58,27,57,C.light,'#3b535e');
+  for(const x of [-38,0,38]){
+   arch(f,x,7,-58,27,57,C.light,'#cd8f67');
+   for(let j=-2;j<=2;j++)panel(f,x+j*5,42,-58.86,1.1,28,C.iron);
+  }
   for(const x of [-98,-76,76,98]){arch(f,x,8,-58,14,33);win(f,x,58,-58.3,13,15);}
   for(const x of [-58,-20,20,58]){f.cone(x,7,-60,2.7,59,C.light,10,2.4);f.box(x,68,-60,8,5,8,C.light);}
   for(const y of [40,77,102])panel(f,0,y,-58.2,y===102?126:225,3,C.light);
@@ -263,11 +286,17 @@ function moulinRouge(mesh,item){
  const f=frame(mesh,item);base(f,150,105,'#5f5250');
  f.box(0,29,6,140,50,84,'#7e3238');f.cone(-18,54,2,21,49,'#a43d3a',16,14);f.cone(-18,103,2,17,13,'#772d34',16,0);
  details(mesh,()=>{
-  f.box(0,55,6,143,4,88,C.red);
+  f.box(0,55,6,143,4,88,'#df484f',.71);
+  for(const side of [-1,1]){
+   const p=f.p(side*70,0,6),g=frame(mesh,{...item,x:p[0],z:p[2],angle:(item.angle||0)+side*Math.PI/2});
+   for(let i=-2;i<=2;i++)arch(g,i*15,9,-.6,10,23,'#ff8567');
+   for(const y of [6,37,48])panel(g,0,y,-.5,83,1.8,'#ff6957',.87);
+  }
+  for(const y of [52,56])panel(f,0,y,-38.6,140,1,'#ffc384',.92);
   for(const x of [-53,-27,0,27,53])arch(f,x,8,-36.5,16,28,'#b34d49','#2a303c');
   for(const side of [-1,1]){panel(f,side*59,29,-37,15,33,'#c4a071');panel(f,side*59,29,-37.3,12,28,'#4b283d');f.tri([side*59-4,20,-37.6],[side*59+5,20,-37.6],[side*59,33,-37.6],'#db7767');frontDisk(f,side*59,36,-37.6,2.4,C.gold,0,10);}
   f.box(0,41,-42,145,5,18,'#a3393e');panel(f,0,39,-51.2,139,4,C.gold,.2);
-  for(let x=-68;x<=68;x+=7)frontDisk(f,x,40,-51.5,.65,'#e2bb72',.7,6);
+  for(let x=-68;x<=68;x+=5)frontDisk(f,x,40,-51.5,.65,'#e2bb72',.7,6);
   sign(f,'MOULIN ROUGE',0,61,-39,123,8,'#e5b092');
   // Four open timber lattice wings, not four filled rectangles.
   const hub=[-18,111,-21];
@@ -278,7 +307,7 @@ function moulinRouge(mesh,item){
    for(const w of [-4.5,4.5])rod(f,p(12,w),p(43,w),1,'#d16c55');
    for(let r=12;r<=43;r+=5)rod(f,p(r,-4.5),p(r,4.5),1,'#d16c55');
   }
-  frontDisk(f,hub[0],hub[1],hub[2]-.4,3.5,C.gold,0,16);
+  frontDisk(f,hub[0],hub[1],hub[2]-.4,3.5,C.gold,.87,16);
   for(const x of [-24,-12]){panel(f,x,80,-16.5,6,12,'#ead0a4');panel(f,x,80,-17,3.5,9,'#4d3e44');}
  });
 }

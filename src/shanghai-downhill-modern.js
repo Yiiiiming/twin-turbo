@@ -51,10 +51,11 @@ function facade(mesh,item,w,d,bottom,top,{glass='#40646d',trim='#c5ccbd',spacing
         const z=-depth/2-.35;
         // A continuous spandrel follows each floor across the curtain wall.
         // Sharing this strip preserves facade detail with fewer tiny faces.
-        line(face,0,y-spacing*.32,z-.2,width-9,.85,trim);
+        line(face,0,y-spacing*.32,z-.2,width-9,1.15,trim);
         for(let col=0;col<count;col++){
           const x=-width/2+5+(col+.5)*step;
-          pane(face,x,y,z,step*.68,spacing*.62,glass,.025);
+          const lit=Math.sin(2.37*col+y*.82+side)>.49;
+          pane(face,x,y,z,step*.68,spacing*.62,lit?col%4===0?'#ffc391':'#9bcdff':glass,lit?.62:.025);
           if(col%3===0)line(face,x,y,z-.24,.65,spacing*.62,trim);
         }
       }
