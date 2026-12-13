@@ -13,14 +13,14 @@ const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
  * Shared endpoints are matched at 0.001 world units. Geometric face normals,
  * rather than supplied lighting normals, remove flat triangle diagonals even
  * when an old model has a reversed winding or a decorative normal override.
- * Keep structural lines of at least 8 units, then the longest 9,000 per scene.
+ * Keep structural lines of at least 8 units, then up to 9,000 longest per scene.
  * This removes dense window grids and keeps all twelve production scenes under
  * the existing 40,000,000-byte geometry budget without changing their meshes.
  * Equal lengths use endpoint coordinates for deterministic selection, not noise.
  * The result uses the existing 11-float vertex layout, opaque alpha and mode-0
  * emission 1. Draw once as LINES, after the opaque props, using depth testing.
  */
-export function hologramEdges(data) {
+export function hologramEdges(data, limit = MAX_EDGES) {
   if (!data || typeof data.length !== 'number' || data.length % (STRIDE * 3)) {
     throw new TypeError('hologramEdges expects complete triangles in the 11-float vertex layout.');
   }
@@ -85,7 +85,7 @@ export function hologramEdges(data) {
     }
     return 0;
   });
-  if (selected.length > MAX_EDGES) selected.length = MAX_EDGES;
+  selected.length = Math.min(selected.length, MAX_EDGES, limit);
   const output = new Float32Array(selected.length * STRIDE * 2);
   let offset = 0;
   for (const item of selected) {

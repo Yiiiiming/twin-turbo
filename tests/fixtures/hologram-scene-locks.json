@@ -53,34 +53,34 @@
           "raw": "17d670b4df5d3c2357720554d591364a5a962f6e2cdfe7183f3bc6d92f6fd749"
         },
         "cars[0]": {
-          "vertices": 1362,
+          "vertices": 9408,
           "stride": 11,
-          "positions": "d553d8e158f87ca9f7a755c11116c025feda196bd21d1cc62fe3d6aae897735c",
-          "normals": "70180afa195edb89fc3c845c57b9127bd3f0d2f91b9886d6c5654a2027feb9d2",
-          "rgba": "9d76362f8971efde7d483b4f4956843aa4e0fa928f1cb03b3fe3689dd6bbe7e2"
+          "positions": "3c233dce223a3cdc9d4251aa2aeb0fa81ce2ab4a5b7d1fd3bd3007807bd9802e",
+          "normals": "997df4864e24df291c3a636b548e4f5e7ebf5744cb728ca9ef763280a6b23258",
+          "rgba": "b7b8a3249ef092449d3ff7657b0e781673fdd72caf9b0a1873cebb026e8028b9"
         },
         "cars[1]": {
-          "vertices": 1362,
+          "vertices": 9408,
           "stride": 11,
-          "positions": "d553d8e158f87ca9f7a755c11116c025feda196bd21d1cc62fe3d6aae897735c",
-          "normals": "70180afa195edb89fc3c845c57b9127bd3f0d2f91b9886d6c5654a2027feb9d2",
-          "rgba": "543cc0f0568daae2b56d426462b57b04cba4e4b047c8f45cbc1a75988e0a5d41"
+          "positions": "3c233dce223a3cdc9d4251aa2aeb0fa81ce2ab4a5b7d1fd3bd3007807bd9802e",
+          "normals": "997df4864e24df291c3a636b548e4f5e7ebf5744cb728ca9ef763280a6b23258",
+          "rgba": "26da856f16dbbae79e6efe007ee465383a3e82609d1fe2539dffd86c84916c38"
         },
         "ghost": {
-          "vertices": 1362,
+          "vertices": 660,
           "stride": 11,
-          "positions": "d553d8e158f87ca9f7a755c11116c025feda196bd21d1cc62fe3d6aae897735c",
-          "normals": "70180afa195edb89fc3c845c57b9127bd3f0d2f91b9886d6c5654a2027feb9d2",
-          "rgba": "2844e27cecf1f0c614e70e7851fdf63986d4bf99bd283a90b74f939104ddb490",
-          "raw": "847aae896eda22291d654c556cd4382e4d607f3a1bc483f8f7f9ac4820a29b87"
+          "positions": "5a8d60c63d2df08f0bfbcc84a901d76f5b26d4c730c3bd067396e31cdb2a8d06",
+          "normals": "d3c4060fd4e9eafbe114e84e7c2f3e39584bfe12257d88bcbe82e4a2bf850296",
+          "rgba": "98d4ae94cfd1c3a7178fc2b56429beadcd9125faf498d06de635be61d76b3944",
+          "raw": "81aa69a2fb0c326d40c002e14d05ee907eb8b5326aa2b2ffc5ceca4ec51a2197"
         },
         "ghostGold": {
-          "vertices": 1362,
+          "vertices": 660,
           "stride": 11,
-          "positions": "d553d8e158f87ca9f7a755c11116c025feda196bd21d1cc62fe3d6aae897735c",
-          "normals": "70180afa195edb89fc3c845c57b9127bd3f0d2f91b9886d6c5654a2027feb9d2",
-          "rgba": "f86d0245f2c25f17a71e5e27dbe37b235100e5e18b03de240498a563023c9a57",
-          "raw": "adcab0fa547d30a060ca1749d2b0a334280a02f356ae39f8ef32b0e72d59e0c9"
+          "positions": "5a8d60c63d2df08f0bfbcc84a901d76f5b26d4c730c3bd067396e31cdb2a8d06",
+          "normals": "d3c4060fd4e9eafbe114e84e7c2f3e39584bfe12257d88bcbe82e4a2bf850296",
+          "rgba": "7446bcd93ea658039c1044a80097468d4055664c45795ed6a77ceec3d55b8fcf",
+          "raw": "68b045339ed43b6740d07b377443b63e169119623e978c23a5b841dddad85f15"
         },
         "flames": {
           "vertices": 840,
@@ -251,34 +251,34 @@
           "vertices": 0
         },
         "cars[0]": {
-          "vertices": 1362,
+          "vertices": 9408,
           "stride": 11,
-          "positions": "d553d8e158f87ca9f7a755c11116c025feda196bd21d1cc62fe3d6aae897735c",
-          "normals": "70180afa195edb89fc3c845c57b9127bd3f0d2f91b9886d6c5654a2027feb9d2",
-          "rgba": "9d76362f8971efde7d483b4f4956843aa4e0fa928f1cb03b3fe3689dd6bbe7e2"
+          "positions": "3c233dce223a3cdc9d4251aa2aeb0fa81ce2ab4a5b7d1fd3bd3007807bd9802e",
+          "normals": "997df4864e24df291c3a636b548e4f5e7ebf5744cb728ca9ef763280a6b23258",
+          "rgba": "b7b8a3249ef092449d3ff7657b0e781673fdd72caf9b0a1873cebb026e8028b9"
         },
         "cars[1]": {
-          "vertices": 1362,
+          "vertices": 9408,
           "stride": 11,
-          "positions": "d553d8e158f87ca9f7a755c11116c025feda196bd21d1cc62fe3d6aae897735c",
-          "normals": "70180afa195edb89fc3c845c57b9127bd3f0d2f91b9886d6c5654a2027feb9d2",
-          "rgba": "543cc0f0568daae2b56d426462b57b04cba4e4b047c8f45cbc1a75988e0a5d41"
+          "positions": "3c233dce223a3cdc9d4251aa2aeb0fa81ce2ab4a5b7d1fd3bd3007807bd9802e",
+          "normals": "997df4864e24df291c3a636b548e4f5e7ebf5744cb728ca9ef763280a6b23258",
+          "rgba": "26da856f16dbbae79e6efe007ee465383a3e82609d1fe2539dffd86c84916c38"
         },
         "ghost": {
-          "vertices": 1362,
+          "vertices": 660,
           "stride": 11,
-          "positions": "d553d8e158f87ca9f7a755c11116c025feda196bd21d1cc62fe3d6aae897735c",
-          "normals": "70180afa195edb89fc3c845c57b9127bd3f0d2f91b9886d6c5654a2027feb9d2",
-          "rgba": "2844e27cecf1f0c614e70e7851fdf63986d4bf99bd283a90b74f939104ddb490",
-          "raw": "847aae896eda22291d654c556cd4382e4d607f3a1bc483f8f7f9ac4820a29b87"
+          "positions": "5a8d60c63d2df08f0bfbcc84a901d76f5b26d4c730c3bd067396e31cdb2a8d06",
+          "normals": "d3c4060fd4e9eafbe114e84e7c2f3e39584bfe12257d88bcbe82e4a2bf850296",
+          "rgba": "98d4ae94cfd1c3a7178fc2b56429beadcd9125faf498d06de635be61d76b3944",
+          "raw": "81aa69a2fb0c326d40c002e14d05ee907eb8b5326aa2b2ffc5ceca4ec51a2197"
         },
         "ghostGold": {
-          "vertices": 1362,
+          "vertices": 660,
           "stride": 11,
-          "positions": "d553d8e158f87ca9f7a755c11116c025feda196bd21d1cc62fe3d6aae897735c",
-          "normals": "70180afa195edb89fc3c845c57b9127bd3f0d2f91b9886d6c5654a2027feb9d2",
-          "rgba": "f86d0245f2c25f17a71e5e27dbe37b235100e5e18b03de240498a563023c9a57",
-          "raw": "adcab0fa547d30a060ca1749d2b0a334280a02f356ae39f8ef32b0e72d59e0c9"
+          "positions": "5a8d60c63d2df08f0bfbcc84a901d76f5b26d4c730c3bd067396e31cdb2a8d06",
+          "normals": "d3c4060fd4e9eafbe114e84e7c2f3e39584bfe12257d88bcbe82e4a2bf850296",
+          "rgba": "7446bcd93ea658039c1044a80097468d4055664c45795ed6a77ceec3d55b8fcf",
+          "raw": "68b045339ed43b6740d07b377443b63e169119623e978c23a5b841dddad85f15"
         },
         "flames": {
           "vertices": 840,
@@ -354,34 +354,34 @@
           "vertices": 0
         },
         "cars[0]": {
-          "vertices": 1362,
+          "vertices": 9408,
           "stride": 11,
-          "positions": "d553d8e158f87ca9f7a755c11116c025feda196bd21d1cc62fe3d6aae897735c",
-          "normals": "70180afa195edb89fc3c845c57b9127bd3f0d2f91b9886d6c5654a2027feb9d2",
-          "rgba": "9d76362f8971efde7d483b4f4956843aa4e0fa928f1cb03b3fe3689dd6bbe7e2"
+          "positions": "3c233dce223a3cdc9d4251aa2aeb0fa81ce2ab4a5b7d1fd3bd3007807bd9802e",
+          "normals": "997df4864e24df291c3a636b548e4f5e7ebf5744cb728ca9ef763280a6b23258",
+          "rgba": "b7b8a3249ef092449d3ff7657b0e781673fdd72caf9b0a1873cebb026e8028b9"
         },
         "cars[1]": {
-          "vertices": 1362,
+          "vertices": 9408,
           "stride": 11,
-          "positions": "d553d8e158f87ca9f7a755c11116c025feda196bd21d1cc62fe3d6aae897735c",
-          "normals": "70180afa195edb89fc3c845c57b9127bd3f0d2f91b9886d6c5654a2027feb9d2",
-          "rgba": "543cc0f0568daae2b56d426462b57b04cba4e4b047c8f45cbc1a75988e0a5d41"
+          "positions": "3c233dce223a3cdc9d4251aa2aeb0fa81ce2ab4a5b7d1fd3bd3007807bd9802e",
+          "normals": "997df4864e24df291c3a636b548e4f5e7ebf5744cb728ca9ef763280a6b23258",
+          "rgba": "26da856f16dbbae79e6efe007ee465383a3e82609d1fe2539dffd86c84916c38"
         },
         "ghost": {
-          "vertices": 1362,
+          "vertices": 660,
           "stride": 11,
-          "positions": "d553d8e158f87ca9f7a755c11116c025feda196bd21d1cc62fe3d6aae897735c",
-          "normals": "70180afa195edb89fc3c845c57b9127bd3f0d2f91b9886d6c5654a2027feb9d2",
-          "rgba": "2844e27cecf1f0c614e70e7851fdf63986d4bf99bd283a90b74f939104ddb490",
-          "raw": "847aae896eda22291d654c556cd4382e4d607f3a1bc483f8f7f9ac4820a29b87"
+          "positions": "5a8d60c63d2df08f0bfbcc84a901d76f5b26d4c730c3bd067396e31cdb2a8d06",
+          "normals": "d3c4060fd4e9eafbe114e84e7c2f3e39584bfe12257d88bcbe82e4a2bf850296",
+          "rgba": "98d4ae94cfd1c3a7178fc2b56429beadcd9125faf498d06de635be61d76b3944",
+          "raw": "81aa69a2fb0c326d40c002e14d05ee907eb8b5326aa2b2ffc5ceca4ec51a2197"
         },
         "ghostGold": {
-          "vertices": 1362,
+          "vertices": 660,
           "stride": 11,
-          "positions": "d553d8e158f87ca9f7a755c11116c025feda196bd21d1cc62fe3d6aae897735c",
-          "normals": "70180afa195edb89fc3c845c57b9127bd3f0d2f91b9886d6c5654a2027feb9d2",
-          "rgba": "f86d0245f2c25f17a71e5e27dbe37b235100e5e18b03de240498a563023c9a57",
-          "raw": "adcab0fa547d30a060ca1749d2b0a334280a02f356ae39f8ef32b0e72d59e0c9"
+          "positions": "5a8d60c63d2df08f0bfbcc84a901d76f5b26d4c730c3bd067396e31cdb2a8d06",
+          "normals": "d3c4060fd4e9eafbe114e84e7c2f3e39584bfe12257d88bcbe82e4a2bf850296",
+          "rgba": "7446bcd93ea658039c1044a80097468d4055664c45795ed6a77ceec3d55b8fcf",
+          "raw": "68b045339ed43b6740d07b377443b63e169119623e978c23a5b841dddad85f15"
         },
         "flames": {
           "vertices": 840,
@@ -457,34 +457,34 @@
           "vertices": 0
         },
         "cars[0]": {
-          "vertices": 1362,
+          "vertices": 9408,
           "stride": 11,
-          "positions": "d553d8e158f87ca9f7a755c11116c025feda196bd21d1cc62fe3d6aae897735c",
-          "normals": "70180afa195edb89fc3c845c57b9127bd3f0d2f91b9886d6c5654a2027feb9d2",
-          "rgba": "9d76362f8971efde7d483b4f4956843aa4e0fa928f1cb03b3fe3689dd6bbe7e2"
+          "positions": "3c233dce223a3cdc9d4251aa2aeb0fa81ce2ab4a5b7d1fd3bd3007807bd9802e",
+          "normals": "997df4864e24df291c3a636b548e4f5e7ebf5744cb728ca9ef763280a6b23258",
+          "rgba": "b7b8a3249ef092449d3ff7657b0e781673fdd72caf9b0a1873cebb026e8028b9"
         },
         "cars[1]": {
-          "vertices": 1362,
+          "vertices": 9408,
           "stride": 11,
-          "positions": "d553d8e158f87ca9f7a755c11116c025feda196bd21d1cc62fe3d6aae897735c",
-          "normals": "70180afa195edb89fc3c845c57b9127bd3f0d2f91b9886d6c5654a2027feb9d2",
-          "rgba": "543cc0f0568daae2b56d426462b57b04cba4e4b047c8f45cbc1a75988e0a5d41"
+          "positions": "3c233dce223a3cdc9d4251aa2aeb0fa81ce2ab4a5b7d1fd3bd3007807bd9802e",
+          "normals": "997df4864e24df291c3a636b548e4f5e7ebf5744cb728ca9ef763280a6b23258",
+          "rgba": "26da856f16dbbae79e6efe007ee465383a3e82609d1fe2539dffd86c84916c38"
         },
         "ghost": {
-          "vertices": 1362,
+          "vertices": 660,
           "stride": 11,
-          "positions": "d553d8e158f87ca9f7a755c11116c025feda196bd21d1cc62fe3d6aae897735c",
-          "normals": "70180afa195edb89fc3c845c57b9127bd3f0d2f91b9886d6c5654a2027feb9d2",
-          "rgba": "2844e27cecf1f0c614e70e7851fdf63986d4bf99bd283a90b74f939104ddb490",
-          "raw": "847aae896eda22291d654c556cd4382e4d607f3a1bc483f8f7f9ac4820a29b87"
+          "positions": "5a8d60c63d2df08f0bfbcc84a901d76f5b26d4c730c3bd067396e31cdb2a8d06",
+          "normals": "d3c4060fd4e9eafbe114e84e7c2f3e39584bfe12257d88bcbe82e4a2bf850296",
+          "rgba": "98d4ae94cfd1c3a7178fc2b56429beadcd9125faf498d06de635be61d76b3944",
+          "raw": "81aa69a2fb0c326d40c002e14d05ee907eb8b5326aa2b2ffc5ceca4ec51a2197"
         },
         "ghostGold": {
-          "vertices": 1362,
+          "vertices": 660,
           "stride": 11,
-          "positions": "d553d8e158f87ca9f7a755c11116c025feda196bd21d1cc62fe3d6aae897735c",
-          "normals": "70180afa195edb89fc3c845c57b9127bd3f0d2f91b9886d6c5654a2027feb9d2",
-          "rgba": "f86d0245f2c25f17a71e5e27dbe37b235100e5e18b03de240498a563023c9a57",
-          "raw": "adcab0fa547d30a060ca1749d2b0a334280a02f356ae39f8ef32b0e72d59e0c9"
+          "positions": "5a8d60c63d2df08f0bfbcc84a901d76f5b26d4c730c3bd067396e31cdb2a8d06",
+          "normals": "d3c4060fd4e9eafbe114e84e7c2f3e39584bfe12257d88bcbe82e4a2bf850296",
+          "rgba": "7446bcd93ea658039c1044a80097468d4055664c45795ed6a77ceec3d55b8fcf",
+          "raw": "68b045339ed43b6740d07b377443b63e169119623e978c23a5b841dddad85f15"
         },
         "flames": {
           "vertices": 840,
@@ -560,34 +560,34 @@
           "vertices": 0
         },
         "cars[0]": {
-          "vertices": 1362,
+          "vertices": 9408,
           "stride": 11,
-          "positions": "d553d8e158f87ca9f7a755c11116c025feda196bd21d1cc62fe3d6aae897735c",
-          "normals": "70180afa195edb89fc3c845c57b9127bd3f0d2f91b9886d6c5654a2027feb9d2",
-          "rgba": "9d76362f8971efde7d483b4f4956843aa4e0fa928f1cb03b3fe3689dd6bbe7e2"
+          "positions": "3c233dce223a3cdc9d4251aa2aeb0fa81ce2ab4a5b7d1fd3bd3007807bd9802e",
+          "normals": "997df4864e24df291c3a636b548e4f5e7ebf5744cb728ca9ef763280a6b23258",
+          "rgba": "b7b8a3249ef092449d3ff7657b0e781673fdd72caf9b0a1873cebb026e8028b9"
         },
         "cars[1]": {
-          "vertices": 1362,
+          "vertices": 9408,
           "stride": 11,
-          "positions": "d553d8e158f87ca9f7a755c11116c025feda196bd21d1cc62fe3d6aae897735c",
-          "normals": "70180afa195edb89fc3c845c57b9127bd3f0d2f91b9886d6c5654a2027feb9d2",
-          "rgba": "543cc0f0568daae2b56d426462b57b04cba4e4b047c8f45cbc1a75988e0a5d41"
+          "positions": "3c233dce223a3cdc9d4251aa2aeb0fa81ce2ab4a5b7d1fd3bd3007807bd9802e",
+          "normals": "997df4864e24df291c3a636b548e4f5e7ebf5744cb728ca9ef763280a6b23258",
+          "rgba": "26da856f16dbbae79e6efe007ee465383a3e82609d1fe2539dffd86c84916c38"
         },
         "ghost": {
-          "vertices": 1362,
+          "vertices": 660,
           "stride": 11,
-          "positions": "d553d8e158f87ca9f7a755c11116c025feda196bd21d1cc62fe3d6aae897735c",
-          "normals": "70180afa195edb89fc3c845c57b9127bd3f0d2f91b9886d6c5654a2027feb9d2",
-          "rgba": "2844e27cecf1f0c614e70e7851fdf63986d4bf99bd283a90b74f939104ddb490",
-          "raw": "847aae896eda22291d654c556cd4382e4d607f3a1bc483f8f7f9ac4820a29b87"
+          "positions": "5a8d60c63d2df08f0bfbcc84a901d76f5b26d4c730c3bd067396e31cdb2a8d06",
+          "normals": "d3c4060fd4e9eafbe114e84e7c2f3e39584bfe12257d88bcbe82e4a2bf850296",
+          "rgba": "98d4ae94cfd1c3a7178fc2b56429beadcd9125faf498d06de635be61d76b3944",
+          "raw": "81aa69a2fb0c326d40c002e14d05ee907eb8b5326aa2b2ffc5ceca4ec51a2197"
         },
         "ghostGold": {
-          "vertices": 1362,
+          "vertices": 660,
           "stride": 11,
-          "positions": "d553d8e158f87ca9f7a755c11116c025feda196bd21d1cc62fe3d6aae897735c",
-          "normals": "70180afa195edb89fc3c845c57b9127bd3f0d2f91b9886d6c5654a2027feb9d2",
-          "rgba": "f86d0245f2c25f17a71e5e27dbe37b235100e5e18b03de240498a563023c9a57",
-          "raw": "adcab0fa547d30a060ca1749d2b0a334280a02f356ae39f8ef32b0e72d59e0c9"
+          "positions": "5a8d60c63d2df08f0bfbcc84a901d76f5b26d4c730c3bd067396e31cdb2a8d06",
+          "normals": "d3c4060fd4e9eafbe114e84e7c2f3e39584bfe12257d88bcbe82e4a2bf850296",
+          "rgba": "7446bcd93ea658039c1044a80097468d4055664c45795ed6a77ceec3d55b8fcf",
+          "raw": "68b045339ed43b6740d07b377443b63e169119623e978c23a5b841dddad85f15"
         },
         "flames": {
           "vertices": 840,
@@ -668,34 +668,34 @@
           "vertices": 0
         },
         "cars[0]": {
-          "vertices": 1362,
+          "vertices": 9408,
           "stride": 11,
-          "positions": "d553d8e158f87ca9f7a755c11116c025feda196bd21d1cc62fe3d6aae897735c",
-          "normals": "70180afa195edb89fc3c845c57b9127bd3f0d2f91b9886d6c5654a2027feb9d2",
-          "rgba": "9d76362f8971efde7d483b4f4956843aa4e0fa928f1cb03b3fe3689dd6bbe7e2"
+          "positions": "3c233dce223a3cdc9d4251aa2aeb0fa81ce2ab4a5b7d1fd3bd3007807bd9802e",
+          "normals": "997df4864e24df291c3a636b548e4f5e7ebf5744cb728ca9ef763280a6b23258",
+          "rgba": "b7b8a3249ef092449d3ff7657b0e781673fdd72caf9b0a1873cebb026e8028b9"
         },
         "cars[1]": {
-          "vertices": 1362,
+          "vertices": 9408,
           "stride": 11,
-          "positions": "d553d8e158f87ca9f7a755c11116c025feda196bd21d1cc62fe3d6aae897735c",
-          "normals": "70180afa195edb89fc3c845c57b9127bd3f0d2f91b9886d6c5654a2027feb9d2",
-          "rgba": "543cc0f0568daae2b56d426462b57b04cba4e4b047c8f45cbc1a75988e0a5d41"
+          "positions": "3c233dce223a3cdc9d4251aa2aeb0fa81ce2ab4a5b7d1fd3bd3007807bd9802e",
+          "normals": "997df4864e24df291c3a636b548e4f5e7ebf5744cb728ca9ef763280a6b23258",
+          "rgba": "26da856f16dbbae79e6efe007ee465383a3e82609d1fe2539dffd86c84916c38"
         },
         "ghost": {
-          "vertices": 1362,
+          "vertices": 660,
           "stride": 11,
-          "positions": "d553d8e158f87ca9f7a755c11116c025feda196bd21d1cc62fe3d6aae897735c",
-          "normals": "70180afa195edb89fc3c845c57b9127bd3f0d2f91b9886d6c5654a2027feb9d2",
-          "rgba": "2844e27cecf1f0c614e70e7851fdf63986d4bf99bd283a90b74f939104ddb490",
-          "raw": "847aae896eda22291d654c556cd4382e4d607f3a1bc483f8f7f9ac4820a29b87"
+          "positions": "5a8d60c63d2df08f0bfbcc84a901d76f5b26d4c730c3bd067396e31cdb2a8d06",
+          "normals": "d3c4060fd4e9eafbe114e84e7c2f3e39584bfe12257d88bcbe82e4a2bf850296",
+          "rgba": "98d4ae94cfd1c3a7178fc2b56429beadcd9125faf498d06de635be61d76b3944",
+          "raw": "81aa69a2fb0c326d40c002e14d05ee907eb8b5326aa2b2ffc5ceca4ec51a2197"
         },
         "ghostGold": {
-          "vertices": 1362,
+          "vertices": 660,
           "stride": 11,
-          "positions": "d553d8e158f87ca9f7a755c11116c025feda196bd21d1cc62fe3d6aae897735c",
-          "normals": "70180afa195edb89fc3c845c57b9127bd3f0d2f91b9886d6c5654a2027feb9d2",
-          "rgba": "f86d0245f2c25f17a71e5e27dbe37b235100e5e18b03de240498a563023c9a57",
-          "raw": "adcab0fa547d30a060ca1749d2b0a334280a02f356ae39f8ef32b0e72d59e0c9"
+          "positions": "5a8d60c63d2df08f0bfbcc84a901d76f5b26d4c730c3bd067396e31cdb2a8d06",
+          "normals": "d3c4060fd4e9eafbe114e84e7c2f3e39584bfe12257d88bcbe82e4a2bf850296",
+          "rgba": "7446bcd93ea658039c1044a80097468d4055664c45795ed6a77ceec3d55b8fcf",
+          "raw": "68b045339ed43b6740d07b377443b63e169119623e978c23a5b841dddad85f15"
         },
         "flames": {
           "vertices": 840,
@@ -771,34 +771,34 @@
           "vertices": 0
         },
         "cars[0]": {
-          "vertices": 1362,
+          "vertices": 9408,
           "stride": 11,
-          "positions": "d553d8e158f87ca9f7a755c11116c025feda196bd21d1cc62fe3d6aae897735c",
-          "normals": "70180afa195edb89fc3c845c57b9127bd3f0d2f91b9886d6c5654a2027feb9d2",
-          "rgba": "9d76362f8971efde7d483b4f4956843aa4e0fa928f1cb03b3fe3689dd6bbe7e2"
+          "positions": "3c233dce223a3cdc9d4251aa2aeb0fa81ce2ab4a5b7d1fd3bd3007807bd9802e",
+          "normals": "997df4864e24df291c3a636b548e4f5e7ebf5744cb728ca9ef763280a6b23258",
+          "rgba": "b7b8a3249ef092449d3ff7657b0e781673fdd72caf9b0a1873cebb026e8028b9"
         },
         "cars[1]": {
-          "vertices": 1362,
+          "vertices": 9408,
           "stride": 11,
-          "positions": "d553d8e158f87ca9f7a755c11116c025feda196bd21d1cc62fe3d6aae897735c",
-          "normals": "70180afa195edb89fc3c845c57b9127bd3f0d2f91b9886d6c5654a2027feb9d2",
-          "rgba": "543cc0f0568daae2b56d426462b57b04cba4e4b047c8f45cbc1a75988e0a5d41"
+          "positions": "3c233dce223a3cdc9d4251aa2aeb0fa81ce2ab4a5b7d1fd3bd3007807bd9802e",
+          "normals": "997df4864e24df291c3a636b548e4f5e7ebf5744cb728ca9ef763280a6b23258",
+          "rgba": "26da856f16dbbae79e6efe007ee465383a3e82609d1fe2539dffd86c84916c38"
         },
         "ghost": {
-          "vertices": 1362,
+          "vertices": 660,
           "stride": 11,
-          "positions": "d553d8e158f87ca9f7a755c11116c025feda196bd21d1cc62fe3d6aae897735c",
-          "normals": "70180afa195edb89fc3c845c57b9127bd3f0d2f91b9886d6c5654a2027feb9d2",
-          "rgba": "2844e27cecf1f0c614e70e7851fdf63986d4bf99bd283a90b74f939104ddb490",
-          "raw": "847aae896eda22291d654c556cd4382e4d607f3a1bc483f8f7f9ac4820a29b87"
+          "positions": "5a8d60c63d2df08f0bfbcc84a901d76f5b26d4c730c3bd067396e31cdb2a8d06",
+          "normals": "d3c4060fd4e9eafbe114e84e7c2f3e39584bfe12257d88bcbe82e4a2bf850296",
+          "rgba": "98d4ae94cfd1c3a7178fc2b56429beadcd9125faf498d06de635be61d76b3944",
+          "raw": "81aa69a2fb0c326d40c002e14d05ee907eb8b5326aa2b2ffc5ceca4ec51a2197"
         },
         "ghostGold": {
-          "vertices": 1362,
+          "vertices": 660,
           "stride": 11,
-          "positions": "d553d8e158f87ca9f7a755c11116c025feda196bd21d1cc62fe3d6aae897735c",
-          "normals": "70180afa195edb89fc3c845c57b9127bd3f0d2f91b9886d6c5654a2027feb9d2",
-          "rgba": "f86d0245f2c25f17a71e5e27dbe37b235100e5e18b03de240498a563023c9a57",
-          "raw": "adcab0fa547d30a060ca1749d2b0a334280a02f356ae39f8ef32b0e72d59e0c9"
+          "positions": "5a8d60c63d2df08f0bfbcc84a901d76f5b26d4c730c3bd067396e31cdb2a8d06",
+          "normals": "d3c4060fd4e9eafbe114e84e7c2f3e39584bfe12257d88bcbe82e4a2bf850296",
+          "rgba": "7446bcd93ea658039c1044a80097468d4055664c45795ed6a77ceec3d55b8fcf",
+          "raw": "68b045339ed43b6740d07b377443b63e169119623e978c23a5b841dddad85f15"
         },
         "flames": {
           "vertices": 840,
@@ -874,34 +874,34 @@
           "vertices": 0
         },
         "cars[0]": {
-          "vertices": 1362,
+          "vertices": 9408,
           "stride": 11,
-          "positions": "d553d8e158f87ca9f7a755c11116c025feda196bd21d1cc62fe3d6aae897735c",
-          "normals": "70180afa195edb89fc3c845c57b9127bd3f0d2f91b9886d6c5654a2027feb9d2",
-          "rgba": "9d76362f8971efde7d483b4f4956843aa4e0fa928f1cb03b3fe3689dd6bbe7e2"
+          "positions": "3c233dce223a3cdc9d4251aa2aeb0fa81ce2ab4a5b7d1fd3bd3007807bd9802e",
+          "normals": "997df4864e24df291c3a636b548e4f5e7ebf5744cb728ca9ef763280a6b23258",
+          "rgba": "b7b8a3249ef092449d3ff7657b0e781673fdd72caf9b0a1873cebb026e8028b9"
         },
         "cars[1]": {
-          "vertices": 1362,
+          "vertices": 9408,
           "stride": 11,
-          "positions": "d553d8e158f87ca9f7a755c11116c025feda196bd21d1cc62fe3d6aae897735c",
-          "normals": "70180afa195edb89fc3c845c57b9127bd3f0d2f91b9886d6c5654a2027feb9d2",
-          "rgba": "543cc0f0568daae2b56d426462b57b04cba4e4b047c8f45cbc1a75988e0a5d41"
+          "positions": "3c233dce223a3cdc9d4251aa2aeb0fa81ce2ab4a5b7d1fd3bd3007807bd9802e",
+          "normals": "997df4864e24df291c3a636b548e4f5e7ebf5744cb728ca9ef763280a6b23258",
+          "rgba": "26da856f16dbbae79e6efe007ee465383a3e82609d1fe2539dffd86c84916c38"
         },
         "ghost": {
-          "vertices": 1362,
+          "vertices": 660,
           "stride": 11,
-          "positions": "d553d8e158f87ca9f7a755c11116c025feda196bd21d1cc62fe3d6aae897735c",
-          "normals": "70180afa195edb89fc3c845c57b9127bd3f0d2f91b9886d6c5654a2027feb9d2",
-          "rgba": "2844e27cecf1f0c614e70e7851fdf63986d4bf99bd283a90b74f939104ddb490",
-          "raw": "847aae896eda22291d654c556cd4382e4d607f3a1bc483f8f7f9ac4820a29b87"
+          "positions": "5a8d60c63d2df08f0bfbcc84a901d76f5b26d4c730c3bd067396e31cdb2a8d06",
+          "normals": "d3c4060fd4e9eafbe114e84e7c2f3e39584bfe12257d88bcbe82e4a2bf850296",
+          "rgba": "98d4ae94cfd1c3a7178fc2b56429beadcd9125faf498d06de635be61d76b3944",
+          "raw": "81aa69a2fb0c326d40c002e14d05ee907eb8b5326aa2b2ffc5ceca4ec51a2197"
         },
         "ghostGold": {
-          "vertices": 1362,
+          "vertices": 660,
           "stride": 11,
-          "positions": "d553d8e158f87ca9f7a755c11116c025feda196bd21d1cc62fe3d6aae897735c",
-          "normals": "70180afa195edb89fc3c845c57b9127bd3f0d2f91b9886d6c5654a2027feb9d2",
-          "rgba": "f86d0245f2c25f17a71e5e27dbe37b235100e5e18b03de240498a563023c9a57",
-          "raw": "adcab0fa547d30a060ca1749d2b0a334280a02f356ae39f8ef32b0e72d59e0c9"
+          "positions": "5a8d60c63d2df08f0bfbcc84a901d76f5b26d4c730c3bd067396e31cdb2a8d06",
+          "normals": "d3c4060fd4e9eafbe114e84e7c2f3e39584bfe12257d88bcbe82e4a2bf850296",
+          "rgba": "7446bcd93ea658039c1044a80097468d4055664c45795ed6a77ceec3d55b8fcf",
+          "raw": "68b045339ed43b6740d07b377443b63e169119623e978c23a5b841dddad85f15"
         },
         "flames": {
           "vertices": 840,
@@ -977,34 +977,34 @@
           "vertices": 0
         },
         "cars[0]": {
-          "vertices": 1362,
+          "vertices": 9408,
           "stride": 11,
-          "positions": "d553d8e158f87ca9f7a755c11116c025feda196bd21d1cc62fe3d6aae897735c",
-          "normals": "70180afa195edb89fc3c845c57b9127bd3f0d2f91b9886d6c5654a2027feb9d2",
-          "rgba": "9d76362f8971efde7d483b4f4956843aa4e0fa928f1cb03b3fe3689dd6bbe7e2"
+          "positions": "3c233dce223a3cdc9d4251aa2aeb0fa81ce2ab4a5b7d1fd3bd3007807bd9802e",
+          "normals": "997df4864e24df291c3a636b548e4f5e7ebf5744cb728ca9ef763280a6b23258",
+          "rgba": "b7b8a3249ef092449d3ff7657b0e781673fdd72caf9b0a1873cebb026e8028b9"
         },
         "cars[1]": {
-          "vertices": 1362,
+          "vertices": 9408,
           "stride": 11,
-          "positions": "d553d8e158f87ca9f7a755c11116c025feda196bd21d1cc62fe3d6aae897735c",
-          "normals": "70180afa195edb89fc3c845c57b9127bd3f0d2f91b9886d6c5654a2027feb9d2",
-          "rgba": "543cc0f0568daae2b56d426462b57b04cba4e4b047c8f45cbc1a75988e0a5d41"
+          "positions": "3c233dce223a3cdc9d4251aa2aeb0fa81ce2ab4a5b7d1fd3bd3007807bd9802e",
+          "normals": "997df4864e24df291c3a636b548e4f5e7ebf5744cb728ca9ef763280a6b23258",
+          "rgba": "26da856f16dbbae79e6efe007ee465383a3e82609d1fe2539dffd86c84916c38"
         },
         "ghost": {
-          "vertices": 1362,
+          "vertices": 660,
           "stride": 11,
-          "positions": "d553d8e158f87ca9f7a755c11116c025feda196bd21d1cc62fe3d6aae897735c",
-          "normals": "70180afa195edb89fc3c845c57b9127bd3f0d2f91b9886d6c5654a2027feb9d2",
-          "rgba": "2844e27cecf1f0c614e70e7851fdf63986d4bf99bd283a90b74f939104ddb490",
-          "raw": "847aae896eda22291d654c556cd4382e4d607f3a1bc483f8f7f9ac4820a29b87"
+          "positions": "5a8d60c63d2df08f0bfbcc84a901d76f5b26d4c730c3bd067396e31cdb2a8d06",
+          "normals": "d3c4060fd4e9eafbe114e84e7c2f3e39584bfe12257d88bcbe82e4a2bf850296",
+          "rgba": "98d4ae94cfd1c3a7178fc2b56429beadcd9125faf498d06de635be61d76b3944",
+          "raw": "81aa69a2fb0c326d40c002e14d05ee907eb8b5326aa2b2ffc5ceca4ec51a2197"
         },
         "ghostGold": {
-          "vertices": 1362,
+          "vertices": 660,
           "stride": 11,
-          "positions": "d553d8e158f87ca9f7a755c11116c025feda196bd21d1cc62fe3d6aae897735c",
-          "normals": "70180afa195edb89fc3c845c57b9127bd3f0d2f91b9886d6c5654a2027feb9d2",
-          "rgba": "f86d0245f2c25f17a71e5e27dbe37b235100e5e18b03de240498a563023c9a57",
-          "raw": "adcab0fa547d30a060ca1749d2b0a334280a02f356ae39f8ef32b0e72d59e0c9"
+          "positions": "5a8d60c63d2df08f0bfbcc84a901d76f5b26d4c730c3bd067396e31cdb2a8d06",
+          "normals": "d3c4060fd4e9eafbe114e84e7c2f3e39584bfe12257d88bcbe82e4a2bf850296",
+          "rgba": "7446bcd93ea658039c1044a80097468d4055664c45795ed6a77ceec3d55b8fcf",
+          "raw": "68b045339ed43b6740d07b377443b63e169119623e978c23a5b841dddad85f15"
         },
         "flames": {
           "vertices": 840,
@@ -1080,34 +1080,34 @@
           "vertices": 0
         },
         "cars[0]": {
-          "vertices": 1362,
+          "vertices": 9408,
           "stride": 11,
-          "positions": "d553d8e158f87ca9f7a755c11116c025feda196bd21d1cc62fe3d6aae897735c",
-          "normals": "70180afa195edb89fc3c845c57b9127bd3f0d2f91b9886d6c5654a2027feb9d2",
-          "rgba": "9d76362f8971efde7d483b4f4956843aa4e0fa928f1cb03b3fe3689dd6bbe7e2"
+          "positions": "3c233dce223a3cdc9d4251aa2aeb0fa81ce2ab4a5b7d1fd3bd3007807bd9802e",
+          "normals": "997df4864e24df291c3a636b548e4f5e7ebf5744cb728ca9ef763280a6b23258",
+          "rgba": "b7b8a3249ef092449d3ff7657b0e781673fdd72caf9b0a1873cebb026e8028b9"
         },
         "cars[1]": {
-          "vertices": 1362,
+          "vertices": 9408,
           "stride": 11,
-          "positions": "d553d8e158f87ca9f7a755c11116c025feda196bd21d1cc62fe3d6aae897735c",
-          "normals": "70180afa195edb89fc3c845c57b9127bd3f0d2f91b9886d6c5654a2027feb9d2",
-          "rgba": "543cc0f0568daae2b56d426462b57b04cba4e4b047c8f45cbc1a75988e0a5d41"
+          "positions": "3c233dce223a3cdc9d4251aa2aeb0fa81ce2ab4a5b7d1fd3bd3007807bd9802e",
+          "normals": "997df4864e24df291c3a636b548e4f5e7ebf5744cb728ca9ef763280a6b23258",
+          "rgba": "26da856f16dbbae79e6efe007ee465383a3e82609d1fe2539dffd86c84916c38"
         },
         "ghost": {
-          "vertices": 1362,
+          "vertices": 660,
           "stride": 11,
-          "positions": "d553d8e158f87ca9f7a755c11116c025feda196bd21d1cc62fe3d6aae897735c",
-          "normals": "70180afa195edb89fc3c845c57b9127bd3f0d2f91b9886d6c5654a2027feb9d2",
-          "rgba": "2844e27cecf1f0c614e70e7851fdf63986d4bf99bd283a90b74f939104ddb490",
-          "raw": "847aae896eda22291d654c556cd4382e4d607f3a1bc483f8f7f9ac4820a29b87"
+          "positions": "5a8d60c63d2df08f0bfbcc84a901d76f5b26d4c730c3bd067396e31cdb2a8d06",
+          "normals": "d3c4060fd4e9eafbe114e84e7c2f3e39584bfe12257d88bcbe82e4a2bf850296",
+          "rgba": "98d4ae94cfd1c3a7178fc2b56429beadcd9125faf498d06de635be61d76b3944",
+          "raw": "81aa69a2fb0c326d40c002e14d05ee907eb8b5326aa2b2ffc5ceca4ec51a2197"
         },
         "ghostGold": {
-          "vertices": 1362,
+          "vertices": 660,
           "stride": 11,
-          "positions": "d553d8e158f87ca9f7a755c11116c025feda196bd21d1cc62fe3d6aae897735c",
-          "normals": "70180afa195edb89fc3c845c57b9127bd3f0d2f91b9886d6c5654a2027feb9d2",
-          "rgba": "f86d0245f2c25f17a71e5e27dbe37b235100e5e18b03de240498a563023c9a57",
-          "raw": "adcab0fa547d30a060ca1749d2b0a334280a02f356ae39f8ef32b0e72d59e0c9"
+          "positions": "5a8d60c63d2df08f0bfbcc84a901d76f5b26d4c730c3bd067396e31cdb2a8d06",
+          "normals": "d3c4060fd4e9eafbe114e84e7c2f3e39584bfe12257d88bcbe82e4a2bf850296",
+          "rgba": "7446bcd93ea658039c1044a80097468d4055664c45795ed6a77ceec3d55b8fcf",
+          "raw": "68b045339ed43b6740d07b377443b63e169119623e978c23a5b841dddad85f15"
         },
         "flames": {
           "vertices": 840,
@@ -1183,34 +1183,34 @@
           "vertices": 0
         },
         "cars[0]": {
-          "vertices": 1362,
+          "vertices": 9408,
           "stride": 11,
-          "positions": "d553d8e158f87ca9f7a755c11116c025feda196bd21d1cc62fe3d6aae897735c",
-          "normals": "70180afa195edb89fc3c845c57b9127bd3f0d2f91b9886d6c5654a2027feb9d2",
-          "rgba": "9d76362f8971efde7d483b4f4956843aa4e0fa928f1cb03b3fe3689dd6bbe7e2"
+          "positions": "3c233dce223a3cdc9d4251aa2aeb0fa81ce2ab4a5b7d1fd3bd3007807bd9802e",
+          "normals": "997df4864e24df291c3a636b548e4f5e7ebf5744cb728ca9ef763280a6b23258",
+          "rgba": "b7b8a3249ef092449d3ff7657b0e781673fdd72caf9b0a1873cebb026e8028b9"
         },
         "cars[1]": {
-          "vertices": 1362,
+          "vertices": 9408,
           "stride": 11,
-          "positions": "d553d8e158f87ca9f7a755c11116c025feda196bd21d1cc62fe3d6aae897735c",
-          "normals": "70180afa195edb89fc3c845c57b9127bd3f0d2f91b9886d6c5654a2027feb9d2",
-          "rgba": "543cc0f0568daae2b56d426462b57b04cba4e4b047c8f45cbc1a75988e0a5d41"
+          "positions": "3c233dce223a3cdc9d4251aa2aeb0fa81ce2ab4a5b7d1fd3bd3007807bd9802e",
+          "normals": "997df4864e24df291c3a636b548e4f5e7ebf5744cb728ca9ef763280a6b23258",
+          "rgba": "26da856f16dbbae79e6efe007ee465383a3e82609d1fe2539dffd86c84916c38"
         },
         "ghost": {
-          "vertices": 1362,
+          "vertices": 660,
           "stride": 11,
-          "positions": "d553d8e158f87ca9f7a755c11116c025feda196bd21d1cc62fe3d6aae897735c",
-          "normals": "70180afa195edb89fc3c845c57b9127bd3f0d2f91b9886d6c5654a2027feb9d2",
-          "rgba": "2844e27cecf1f0c614e70e7851fdf63986d4bf99bd283a90b74f939104ddb490",
-          "raw": "847aae896eda22291d654c556cd4382e4d607f3a1bc483f8f7f9ac4820a29b87"
+          "positions": "5a8d60c63d2df08f0bfbcc84a901d76f5b26d4c730c3bd067396e31cdb2a8d06",
+          "normals": "d3c4060fd4e9eafbe114e84e7c2f3e39584bfe12257d88bcbe82e4a2bf850296",
+          "rgba": "98d4ae94cfd1c3a7178fc2b56429beadcd9125faf498d06de635be61d76b3944",
+          "raw": "81aa69a2fb0c326d40c002e14d05ee907eb8b5326aa2b2ffc5ceca4ec51a2197"
         },
         "ghostGold": {
-          "vertices": 1362,
+          "vertices": 660,
           "stride": 11,
-          "positions": "d553d8e158f87ca9f7a755c11116c025feda196bd21d1cc62fe3d6aae897735c",
-          "normals": "70180afa195edb89fc3c845c57b9127bd3f0d2f91b9886d6c5654a2027feb9d2",
-          "rgba": "f86d0245f2c25f17a71e5e27dbe37b235100e5e18b03de240498a563023c9a57",
-          "raw": "adcab0fa547d30a060ca1749d2b0a334280a02f356ae39f8ef32b0e72d59e0c9"
+          "positions": "5a8d60c63d2df08f0bfbcc84a901d76f5b26d4c730c3bd067396e31cdb2a8d06",
+          "normals": "d3c4060fd4e9eafbe114e84e7c2f3e39584bfe12257d88bcbe82e4a2bf850296",
+          "rgba": "7446bcd93ea658039c1044a80097468d4055664c45795ed6a77ceec3d55b8fcf",
+          "raw": "68b045339ed43b6740d07b377443b63e169119623e978c23a5b841dddad85f15"
         },
         "flames": {
           "vertices": 840,
@@ -1286,34 +1286,34 @@
           "vertices": 0
         },
         "cars[0]": {
-          "vertices": 1362,
+          "vertices": 9408,
           "stride": 11,
-          "positions": "d553d8e158f87ca9f7a755c11116c025feda196bd21d1cc62fe3d6aae897735c",
-          "normals": "70180afa195edb89fc3c845c57b9127bd3f0d2f91b9886d6c5654a2027feb9d2",
-          "rgba": "9d76362f8971efde7d483b4f4956843aa4e0fa928f1cb03b3fe3689dd6bbe7e2"
+          "positions": "3c233dce223a3cdc9d4251aa2aeb0fa81ce2ab4a5b7d1fd3bd3007807bd9802e",
+          "normals": "997df4864e24df291c3a636b548e4f5e7ebf5744cb728ca9ef763280a6b23258",
+          "rgba": "b7b8a3249ef092449d3ff7657b0e781673fdd72caf9b0a1873cebb026e8028b9"
         },
         "cars[1]": {
-          "vertices": 1362,
+          "vertices": 9408,
           "stride": 11,
-          "positions": "d553d8e158f87ca9f7a755c11116c025feda196bd21d1cc62fe3d6aae897735c",
-          "normals": "70180afa195edb89fc3c845c57b9127bd3f0d2f91b9886d6c5654a2027feb9d2",
-          "rgba": "543cc0f0568daae2b56d426462b57b04cba4e4b047c8f45cbc1a75988e0a5d41"
+          "positions": "3c233dce223a3cdc9d4251aa2aeb0fa81ce2ab4a5b7d1fd3bd3007807bd9802e",
+          "normals": "997df4864e24df291c3a636b548e4f5e7ebf5744cb728ca9ef763280a6b23258",
+          "rgba": "26da856f16dbbae79e6efe007ee465383a3e82609d1fe2539dffd86c84916c38"
         },
         "ghost": {
-          "vertices": 1362,
+          "vertices": 660,
           "stride": 11,
-          "positions": "d553d8e158f87ca9f7a755c11116c025feda196bd21d1cc62fe3d6aae897735c",
-          "normals": "70180afa195edb89fc3c845c57b9127bd3f0d2f91b9886d6c5654a2027feb9d2",
-          "rgba": "2844e27cecf1f0c614e70e7851fdf63986d4bf99bd283a90b74f939104ddb490",
-          "raw": "847aae896eda22291d654c556cd4382e4d607f3a1bc483f8f7f9ac4820a29b87"
+          "positions": "5a8d60c63d2df08f0bfbcc84a901d76f5b26d4c730c3bd067396e31cdb2a8d06",
+          "normals": "d3c4060fd4e9eafbe114e84e7c2f3e39584bfe12257d88bcbe82e4a2bf850296",
+          "rgba": "98d4ae94cfd1c3a7178fc2b56429beadcd9125faf498d06de635be61d76b3944",
+          "raw": "81aa69a2fb0c326d40c002e14d05ee907eb8b5326aa2b2ffc5ceca4ec51a2197"
         },
         "ghostGold": {
-          "vertices": 1362,
+          "vertices": 660,
           "stride": 11,
-          "positions": "d553d8e158f87ca9f7a755c11116c025feda196bd21d1cc62fe3d6aae897735c",
-          "normals": "70180afa195edb89fc3c845c57b9127bd3f0d2f91b9886d6c5654a2027feb9d2",
-          "rgba": "f86d0245f2c25f17a71e5e27dbe37b235100e5e18b03de240498a563023c9a57",
-          "raw": "adcab0fa547d30a060ca1749d2b0a334280a02f356ae39f8ef32b0e72d59e0c9"
+          "positions": "5a8d60c63d2df08f0bfbcc84a901d76f5b26d4c730c3bd067396e31cdb2a8d06",
+          "normals": "d3c4060fd4e9eafbe114e84e7c2f3e39584bfe12257d88bcbe82e4a2bf850296",
+          "rgba": "7446bcd93ea658039c1044a80097468d4055664c45795ed6a77ceec3d55b8fcf",
+          "raw": "68b045339ed43b6740d07b377443b63e169119623e978c23a5b841dddad85f15"
         },
         "flames": {
           "vertices": 840,
@@ -1354,6 +1354,12 @@
       "track": "coast-austin",
       "request": "austin的有一个checkpoint的右边的排名挡住ou still sucks了 把哪个checkpoint挪走",
       "change": "Move the first decorative split timing gate from 25% to physical progress gate 30/68, after the stadium scoreboard. Only Austin props positions/normals and obstacles hashes change. The road and all 68 physical racing checkpoints remain unchanged."
+    },
+    {
+      "date": "2026-12-13",
+      "track": "all 12 tracks",
+      "request": "把我的赛车啥的搞精细精美一点不要颗粒感这么强了呗 … 把这个改动apply到所有地图",
+      "change": "Replace only the two player cars and two initial ghost meshes with GT bodywork and simpler transparent silhouettes. World geometry, road geometry and obstacles are unchanged."
     }
   ]
 }

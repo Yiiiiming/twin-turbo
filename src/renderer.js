@@ -21,6 +21,8 @@ import { splitFractionsForTrack } from './split-timing.js';
 import { CHALLENGE_COLORS } from './ghost-challenge.js';
 import { createEntryCameraPlan, entryCameraForProgress, entryMeshOcclusion } from './entry-cameras.js';
 import { addBeijingGreatWall } from './beijing-great-wall.js';
+import { addGT, GT_GLSL } from './gt-car.js';
+import { GT_ROAD_GLSL } from './gt-road.js';
 import { HOLOGRAM_MATERIALS, HOLOGRAM_FRAGMENT } from './hologram-theme.js';
 import { AURORA_SKY } from './aurora-sky.js';
 import { hologramEdges } from './hologram-edges.js';
@@ -70,8 +72,16 @@ export function updateChaseCamera(car, previous, dt = 1 / 60) {
   const turnBlend = snap ? 1 : 1 - Math.exp(-Math.max(0, Math.min(dt, 0.1)) * 9);
   const angle = snap ? car.angle : previous.angle + (mod(car.angle - previous.angle + Math.PI, TAU) - Math.PI) * turnBlend;
   const speed = clamp(Math.abs(car.speed || 0) / 517, 0, 1);
-  const distance = 169 + speed * 18;
-  const height = 76 + speed * 8;
+  // Pull back smoothly as the car accelerates to keep the next bend in view.
+  const launch = clamp(1 - Math.abs(car.speed || 0) / 230, 0, 1);
+  // Leave the full, validated sight line under Beijing's crossing decks.
+  const s = car._lastTrackS ?? car.s;
+  const stadium = TRACK.stadium;
+  const clearance = stadium && Number.isFinite(s)
+    ? clamp((Math.max(stadium.start-s,s-stadium.end)-320)/340,0,1) : 1;
+  const close = launch * launch * (3 - 2 * launch) * clearance;
+  const distance = 169 + speed * 18 - 33 * close;
+  const height = 76 + speed * 8 - 19 * close;
   const lateral = 13;
   const cs = Math.cos(angle), sn = Math.sin(angle);
   const elevation=car.elevation||0,slope=car.slope||0;
@@ -147,16 +157,27 @@ attribute float aEmission;
 uniform mat4 uViewProjection;
 uniform mat4 uModel;
 uniform float uLineOffset;
+uniform vec3 uWheel;
 varying vec3 vPosition;
 varying vec3 vNormal;
+varying vec3 vLocal;
 varying vec4 vColor;
 varying float vEmission;
 void main() {
-  vec4 world = uModel * vec4(aPosition, 1.0);
+  vec3 p=aPosition, normal=aNormal;
+  vEmission=aEmission;
+  if (aEmission>20.87 && aEmission<21.0) {
+    vec2 hub=vec2(sign(p.x)*14.,6.35);
+    mat2 turn=mat2(uWheel.x,-uWheel.y,uWheel.y,uWheel.x);
+    p.xy=hub+turn*(p.xy-hub);
+    normal.xy=turn*normal.xy;
+    vEmission=aEmission<20.92?20.45:(aEmission<20.96?20.30:20.60);
+  }
+  vec4 world = uModel * vec4(p, 1.0);
   vPosition = world.xyz;
-  vNormal = mat3(uModel) * aNormal;
+  vNormal = mat3(uModel) * normal;
+  vLocal = p;
   vColor = aColor;
-  vEmission = aEmission;
   gl_Position = uViewProjection * world;
   gl_Position.z -= uLineOffset;
 }`;
@@ -168,6 +189,7 @@ precision mediump float;
 #endif
 varying vec3 vPosition;
 varying vec3 vNormal;
+varying vec3 vLocal;
 varying vec4 vColor;
 varying float vEmission;
 uniform vec3 uEye;
@@ -180,8 +202,15 @@ uniform vec3 uSpellColorA;
 uniform vec3 uSpellColorB;
 uniform float uColorTheme;
 uniform float uHologramLine;
+uniform vec3 uAccent;
+uniform vec3 uRimLight;
+uniform vec3 uCarPosition;
+uniform vec3 uCarDirection;
+uniform float uEffect;
 ${COLOR_THEME_GLSL}
 ${HOLOGRAM_FRAGMENT}
+${GT_GLSL}
+${GT_ROAD_GLSL}
 void main() {
   vec3 n = normalize(vNormal);
   float surfaceMode = floor((vEmission + .001) / 4.0);
@@ -194,7 +223,8 @@ void main() {
   float a = max(0.0,1.0-length(vPosition-uSpellPositionA)/145.0);
   float b = max(0.0,1.0-length(vPosition-uSpellPositionB)/145.0);
   color += vColor.rgb*(uSpellColorA*a*a+uSpellColorB*b*b)*(1.0-emission)*uMagic;
-  if (surfaceMode > .5) {
+  bool gtFinishPass = surfaceMode > 3.5 && surfaceMode < 5.5;
+  if (surfaceMode > .5 && !gtFinishPass) {
     color = hologramSurface(vColor.rgb, vPosition, n, uEye, emission, surfaceMode);
     color *= mix(1.0, .8, uMagic);
     color += (uSpellColorA*a*a+uSpellColorB*b*b)*uMagic*.22;
@@ -203,9 +233,45 @@ void main() {
   // materials retain their established colours under the new ambient fog.
   if ((surfaceMode > .5 && surfaceMode < 4.5) || (surfaceMode > 5.5 && surfaceMode < 6.5) || uHologramLine > .5)
     color = themeColor(color,uColorTheme);
-  float fog = smoothstep(uFogRange.x,uFogRange.y,length(vPosition-uEye));
+  float eyeDistance = length(vPosition-uEye);
+  if (gtFinishPass && surfaceMode > 4.5) {
+    color = gtFinish(vColor.rgb,n,normalize(uEye-vPosition),emission,uAccent);
+  } else if (gtFinishPass) {
+    float across = emission > .01 ? (emission-.5)/.375 : 0.;
+    color = gtRoad(vColor.rgb,vPosition,n,uEye,across,uAccent,uRimLight);
+    vec2 tail = vPosition.xz - uCarPosition.xz;
+    vec2 forward = uCarDirection.xy;
+    float onDeck = 1. - smoothstep(12.,36.,abs(vPosition.y-uCarPosition.y));
+    float dx = dot(tail,forward), dz = abs(dot(tail,vec2(-forward.y,forward.x)));
+    vec2 pool = vec2((dx+26.)*.029,(dz-9.)*.115);
+    color += onDeck*vec3(.34,.012,.031)*pow(max(0.,1.-dot(pool,pool)),2.);
+    vec2 contact = vec2(dx*.032,dz*.046);
+    color *= 1.-onDeck*.76*(1.-smoothstep(.17,1.1,dot(contact,contact)));
+  } else if (uHologramLine > .5) {
+    color = mix(color,uAccent,.25)*mix(.73,.26,smoothstep(80.,790.,eyeDistance));
+  } else if (surfaceMode > .5) {
+    color = color*.93 + vec3(.018,.024,.06)*(.7+.5*n.y);
+    if (surfaceMode > 5.5) {
+      color += uAccent*.087*(1.-smoothstep(0.,69.,vPosition.y));
+      // Architectural glass catches the last light beneath the eaves.
+      float glass = smoothstep(.02,.09,vColor.g-vColor.r) * (1.-smoothstep(.4,.55,vColor.g));
+      color += uRimLight * glass * (.28+.16*sin(.134*vPosition.y));
+    } else if (surfaceMode > 2.5) {
+      // Preserve the luminous lenses and direction arrows through the theme.
+      color += mix(uAccent,uRimLight,smoothstep(.58,.92,emission)) * emission * 1.18;
+    }
+  }
+  float fog = smoothstep(uFogRange.x,uFogRange.y,eyeDistance);
   color = mix(color, uFog, fog*uFogRange.z);
-  gl_FragColor = vec4(color, vColor.a);
+  float opacity=vColor.a;
+  if (uEffect>.5) {
+    float t=clamp(-vLocal.x,0.,1.);
+    float core=smoothstep(.4,.7,vColor.r);
+    color=mix(vec3(.078,.38,1.),vec3(.14,1.,1.),1.-t);
+    color=mix(color,vec3(.87,1.,1.),core*(1.-t*.85));
+    opacity*=(1.-t*t)*(.83+core*.48);
+  }
+  gl_FragColor = vec4(color, opacity);
 }`;
 const SKY_VERTEX = `attribute vec2 aPosition; varying vec2 vUV; void main(){vUV=aPosition*0.5+0.5;gl_Position=vec4(aPosition,0.999,1.0);}`;
 const SKY_FRAGMENT = `
@@ -226,6 +292,7 @@ uniform float uLondon;
 uniform float uMagic;
 uniform float uColorTheme;
 uniform float uAuroraPhase;
+uniform vec3 uAccent;
 ${COLOR_THEME_GLSL}
 ${AURORA_SKY}
 void main(){
@@ -243,7 +310,10 @@ void main(){
   night+=vec3(.06,.08,.12)*luminance;
   image=mix(image,night,uMagic);
   float landscape = smoothstep(0.03,0.3,vUV.y);
-  gl_FragColor=vec4(themeColor(auroraSky(vUV,uHeading,uAspect,uMagic,uAuroraPhase),uColorTheme),1.0);
+  vec3 sky=themeColor(auroraSky(vUV,uHeading,uAspect,uMagic,uAuroraPhase),uColorTheme);
+  float haze=1.-smoothstep(.44,1.,vUV.y);
+  sky=sky*1.12+(vec3(.019,.027,.075)+uAccent*(.03+.35*haze*haze))*(1.-uMagic*.73);
+  gl_FragColor=vec4(sky,1.);
 }`;
 
 const POSTER_VERTEX=`
@@ -351,9 +421,13 @@ export function stadiumBridgeSupports(distance,side) {
 
 function buildRoad() {
   const mesh = new MeshBuilder(null,HOLOGRAM_MATERIALS.road), step = TRACK.length / Math.ceil(TRACK.length / 10), half = TRACK.roadWidth / 2;
-  const strip = (s, widthA, widthB, height, color, emission = 0) => {
+  const strip = (s, widthA, widthB, height, color) => {
     const p = trackPoint(s,widthA), q = trackPoint(s+step,widthA), r = trackPoint(s+step,widthB), t = trackPoint(s,widthB);
-    mesh.quad([p.x,p.elevation+height,p.y],[q.x,q.elevation+height,q.y],[r.x,r.elevation+height,r.y],[t.x,t.elevation+height,t.y],color,emission,normalize([-p.slope*Math.cos(p.angle),1,-p.slope*Math.sin(p.angle)]));
+    const normal=normalize([-p.slope*Math.cos(p.angle),1,-p.slope*Math.sin(p.angle)]);
+    // Reuse the unlit road material's emission for the signed lateral coordinate.
+    const a=.5+.375*widthA/half,b=.5+.375*widthB/half;
+    const emit=(v,d)=>mesh.vertex([v.x,v.elevation+height,v.y],normal,color,d);
+    emit(p,a);emit(q,a);emit(r,b);emit(p,a);emit(r,b);emit(t,b);
   };
   for (let s = 0, i = 0; s < TRACK.length - 0.01; s += step, i++) {
     const stadium=stadiumLoopAt(s+step/2);
@@ -1076,49 +1150,12 @@ export function sceneEntryBoundary(){
   return entryBoundaryCache.get(TRACK);
 }
 
-function carMesh(color) {
-  const m=new MeshBuilder(null,HOLOGRAM_MATERIALS.car);
-  // X is the vehicle's forward axis; lamps and rear wing make orientation clear.
-  m.box(0,6.5,0,43,9,22,'#172433');
-  m.box(1,10,0,42,9,25,color);
-  m.box(16,12,0,10,7,23,color);
-  m.box(-16,12,0,10,7,24,color);
-  const a=[-12,14,-10],b=[9,14,-10],c=[5,23,-8],d=[-7,23,-8];
-  const a2=[-12,14,10],b2=[9,14,10],c2=[5,23,8],d2=[-7,23,8];
-  m.quad(a,b,c,d,'#192d44');m.quad(a2,d2,c2,b2,'#203d56');
-  m.quad(b,b2,c2,c,'#79b7cd',.12);m.quad(a,d,d2,a2,'#385b74');
-  m.quad(d,c,c2,d2,color);
-  m.box(0,23.1,0,8,1,2.6,'#b1edf0');
-  m.box(17,15.7,0,12,.6,3,'#142e41');
-  m.box(-16,17.1,0,7,.7,3,'#142e41');
-  for(const side of [-1,1]) {
-    m.box(4,16,side*12,6,2,2,'#102c43');
-    m.box(8,17,side*14.3,4,2,4,color);
-    m.box(-17,21,side*8,2,10,2,'#18354b');
-    m.box(21.6,12,side*7,1.2,3.5,7,'#e7ffff',0,1);
-    m.box(-21.6,12,side*7,1.2,3,7,'#ff5274',0,1);
-    m.box(-22,7.5,side*6,3,3,3,'#19222c');
-    for(const x of [-13,13]) {
-      // Octagonal tires with metallic outer hubs, all fully 3-D.
-      const z=side*12.5, rr=6.8, thickness=4.7;
-      for(let k=0;k<12;k++) {
-        const t=k/12*TAU,u=(k+1)/12*TAU;
-        const p=[x+Math.cos(t)*rr,rr+Math.sin(t)*rr,z-thickness/2];
-        const q=[x+Math.cos(u)*rr,rr+Math.sin(u)*rr,z-thickness/2];
-        const r=[q[0],q[1],z+thickness/2],v=[p[0],p[1],z+thickness/2];
-        m.quad(p,v,r,q,'#121d2b');
-        m.triangle([x,rr,z+side*(thickness/2+.1)], [p[0],p[1],z+side*(thickness/2+.1)],[q[0],q[1],z+side*(thickness/2+.1)],'#2d3a47');
-        m.triangle([x,rr,z+side*(thickness/2+.2)],[x+Math.cos(t)*3.8,rr+Math.sin(t)*3.8,z+side*(thickness/2+.2)],[x+Math.cos(u)*3.8,rr+Math.sin(u)*3.8,z+side*(thickness/2+.2)],k%2?'#a6c3cf':'#648493');
-      }
-    }
-  }
-  m.box(-17,26,0,7,2,31,'#173145');
-  m.box(-17,27.3,0,6,.7,29,color);
-  return m;
+function carMesh(color,simple=false) {
+  return addGT(new MeshBuilder(null,HOLOGRAM_MATERIALS.car),color,simple);
 }
 // A visual-only copy of the real car; its MeshBuilder never registers obstacles.
 function ghostCarMesh(color = '#b8a2ed') {
-  const mesh = carMesh(color);
+  const mesh = carMesh(color,true);
   const rgb = [1,3,5].map(start=>parseInt(color.slice(start,start+2),16)/255);
   for (let i = 0; i < mesh.data.length; i += 11) {
     mesh.data[i + 6] = rgb[0]; mesh.data[i + 7] = rgb[1]; mesh.data[i + 8] = rgb[2];
@@ -1205,16 +1242,16 @@ export class RaceRenderer {
     this.posterMeshes=[];this.scoreboardCanvas=null;
     this.attributes={};this.uniforms={};
     for(const name of ['aPosition','aNormal','aColor','aEmission'])this.attributes[name]=gl.getAttribLocation(this.mainProgram,name);
-    for(const name of ['uViewProjection','uModel','uEye','uFog','uFogRange','uMagic','uSpellPositionA','uSpellPositionB','uSpellColorA','uSpellColorB','uLineOffset','uColorTheme','uHologramLine'])this.uniforms[name]=gl.getUniformLocation(this.mainProgram,name);
+    for(const name of ['uViewProjection','uModel','uEye','uFog','uFogRange','uMagic','uSpellPositionA','uSpellPositionB','uSpellColorA','uSpellColorB','uLineOffset','uColorTheme','uHologramLine','uAccent','uRimLight','uCarPosition','uCarDirection','uWheel','uEffect'])this.uniforms[name]=gl.getUniformLocation(this.mainProgram,name);
     this.skyAttributes={position:gl.getAttribLocation(this.skyProgram,'aPosition')};this.skyUniforms={};
-    for(const name of ['uTextureA','uTextureB','uTextureC','uReadyA','uReadyB','uReadyC','uWeights','uHeading','uAspect','uZenith','uHorizon','uLondon','uMagic','uColorTheme','uAuroraPhase'])this.skyUniforms[name]=gl.getUniformLocation(this.skyProgram,name);
+    for(const name of ['uTextureA','uTextureB','uTextureC','uReadyA','uReadyB','uReadyC','uWeights','uHeading','uAspect','uZenith','uHorizon','uLondon','uMagic','uColorTheme','uAuroraPhase','uAccent'])this.skyUniforms[name]=gl.getUniformLocation(this.skyProgram,name);
     this.skyBuffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,this.skyBuffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]),gl.STATIC_DRAW);
     const world=buildWorld();
     this.obstacles=world.obstacles;
-    this.meshes={terrain:upload(gl,world.terrain),road:upload(gl,buildRoad()),water:upload(gl,world.water),props:upload(gl,world.props),magic:world.magic.data.length?upload(gl,world.magic):{count:0},cars:[upload(gl,carMesh('#57dbe6')),upload(gl,carMesh('#ff9870'))],ghost:upload(gl,ghostCarMesh()),ghostGold:upload(gl,ghostCarMesh('#ffd166')),flames:upload(gl,flameMesh(true)),flameIdle:upload(gl,flameMesh(false)),shadow:upload(gl,shadowMesh())};
-    this.meshes.ambientEdges=upload(gl,hologramEdges(world.props.data));
-    this.meshes.ambientEdges.lines=true;
-    this.ghostMeshes = [this.meshes.ghost, this.meshes.ghostGold];
+    this.meshes={terrain:upload(gl,world.terrain),road:upload(gl,buildRoad()),water:upload(gl,world.water),props:upload(gl,world.props),magic:world.magic.data.length?upload(gl,world.magic):{count:0},flames:upload(gl,flameMesh(true)),flameIdle:upload(gl,flameMesh(false)),shadow:upload(gl,shadowMesh())};
+    this._buildVehicles();
+    this.wheelAngles=[0,0];
+    this._buildContours(world.props);
     this.trackId=TRACK.id;
     this.worldMatrix=identity();
     this.textures={};
@@ -1223,6 +1260,20 @@ export class RaceRenderer {
     this._buildMagicActors();
     gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.disable(gl.CULL_FACE);gl.clearColor(.018,.022,.06,1);
     gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+  }
+  _buildContours(props) {
+    // Dense London has 4,712 colliders and the extra animated scene. Retain
+    // the longest skyline contours there so even six ghosts stay under 40 MB.
+    const mesh=hologramEdges(props.data,TRACK.theme==='london'?2200:undefined);
+    this.meshes.ambientEdges=upload(this.gl,mesh);
+    this.meshes.ambientEdges.lines=true;
+  }
+  _buildVehicles() {
+    const gl=this.gl;
+    this.meshes.cars=['#57dbe6','#ff9870'].map(color=>upload(gl,carMesh(color)));
+    this.meshes.ghost=upload(gl,ghostCarMesh());
+    this.meshes.ghostGold=upload(gl,ghostCarMesh('#ffd166'));
+    this.ghostMeshes=[this.meshes.ghost,this.meshes.ghostGold];
   }
   rebuild(engine) {
     if(!this.available)return this;
@@ -1234,8 +1285,7 @@ export class RaceRenderer {
       const previous=this.meshes[key];this.meshes[key]=key==='magic'&&!builder.data.length?{count:0}:upload(gl,builder);if(previous?.buffer)gl.deleteBuffer?.(previous.buffer);
     }
     gl.deleteBuffer?.(this.meshes.ambientEdges?.buffer);
-    this.meshes.ambientEdges=upload(gl,hologramEdges(world.props.data));
-    this.meshes.ambientEdges.lines=true;
+    this._buildContours(world.props);
     this.obstacles=world.obstacles;this.trackId=TRACK.id;this.ghostPoses=[];this._buildPosters();this._buildMagicActors();
     if(engine){engine.setObstacles(this.obstacles);this.resetCameras(engine);}else this.cameras=[null,null];
     return this;
@@ -1403,7 +1453,7 @@ export class RaceRenderer {
     const night={zenith:[.009,.012,.035],horizon:[.035,.032,.075],fog:[.03,.027,.065]};
     const projection={zenith:[.018,.022,.06],horizon:[.085,.065,.16],fog:[.058,.052,.115]};
     const color=field=>remapHologramColor(projection[field].map((value,i)=>mix(value,night[field][i],magic)),this.colorTheme);
-    const colorThemeIndex=COLOR_THEMES[this.colorTheme].index;
+    const {index:colorThemeIndex,primary:accent,secondary:rim}=COLOR_THEMES[this.colorTheme];
     gl.disable(gl.DEPTH_TEST);gl.depthMask(false);gl.useProgram(this.skyProgram);
     for(const loc of Object.values(this.attributes))gl.disableVertexAttribArray(loc);
     gl.bindBuffer(gl.ARRAY_BUFFER,this.skyBuffer);gl.enableVertexAttribArray(this.skyAttributes.position);gl.vertexAttribPointer(this.skyAttributes.position,2,gl.FLOAT,false,0,0);
@@ -1415,11 +1465,14 @@ export class RaceRenderer {
     gl.uniform1f(u.uLondon,TRACK.theme==='london'?1:0);
     gl.uniform1f(u.uMagic,magic);
     gl.uniform1f(u.uColorTheme,colorThemeIndex);
+    gl.uniform3fv(u.uAccent,accent);
     gl.uniform1f(u.uAuroraPhase,this.auroraPhase);
     gl.uniform1f(u.uHeading,camera.angle);gl.uniform1f(u.uAspect,aspect);gl.uniform3fv(u.uZenith,color('zenith'));gl.uniform3fv(u.uHorizon,color('horizon'));
     gl.drawArrays(gl.TRIANGLES,0,6);gl.disableVertexAttribArray(this.skyAttributes.position);
     gl.depthMask(true);gl.enable(gl.DEPTH_TEST);gl.useProgram(this.mainProgram);
-    this.activeMagic=magic;this.activeFog=color('fog');gl.uniform3fv(this.uniforms.uFog,this.activeFog);
+    this.activeMagic=magic;this.activeFog=color('fog').map((v,i)=>v+accent[i]*.14*(1-magic));gl.uniform3fv(this.uniforms.uFog,this.activeFog);
+    gl.uniform3fv(this.uniforms.uAccent,accent);
+    gl.uniform3fv(this.uniforms.uRimLight,rim);
     gl.uniform1f(this.uniforms.uColorTheme,colorThemeIndex);
     this.fogRange=TRACK.theme==='shanghai'?[1800,6500,.65]:[mix(620,580,magic),mix(2550,2900,magic),.9];gl.uniform3fv(this.uniforms.uFogRange,this.fogRange);
     gl.uniform1f(this.uniforms.uMagic,magic);
@@ -1441,6 +1494,12 @@ export class RaceRenderer {
       const step=Number.isFinite(dt)?clamp(dt,0,.05):0;
       this.auroraPhase=mod(this.auroraPhase+step*TAU/100,TAU);
     }
+    if(engine.state==='racing'){
+      engine.cars.forEach((car,j)=>{
+        const travel=(car.speed||0)*clamp(dt,0,.05);
+        this.wheelAngles[j]=mod(this.wheelAngles[j]+travel/6.35,TAU);
+      });
+    }
     this._refreshAustinScoreboard();
     this._updateMagic(engine);
     gl.enable(gl.SCISSOR_TEST);gl.disable(gl.BLEND);
@@ -1460,6 +1519,8 @@ export class RaceRenderer {
       const viewProjection=multiply(perspective(camera.fov,aspect),lookAt(camera.eye,camera.target));
       gl.uniformMatrix4fv(this.uniforms.uViewProjection,false,viewProjection);
       gl.uniform3fv(this.uniforms.uEye,camera.eye);
+      gl.uniform3fv(this.uniforms.uCarPosition,[car.x,car.elevation||0,car.y]);
+      gl.uniform3fv(this.uniforms.uCarDirection,[Math.cos(car.angle),Math.sin(car.angle),0]);
       this._mesh(this.meshes.terrain);this._mesh(this.meshes.water);this._mesh(this.meshes.road);this._mesh(this.meshes.props);
       // Only ordinary scenery receives projection contours. Depth testing keeps
       // hidden edges behind buildings, with a tiny clip-space lift to avoid shimmer.
@@ -1473,11 +1534,15 @@ export class RaceRenderer {
         const vehicle=engine.cars[j],roll=-clamp(vehicle.steer||0,-1,1)*Math.min(Math.abs(vehicle.speed)/363,1)*.035;
         const bounce=vehicle.offroad?Math.sin(now*.041+vehicle.id)*Math.min(Math.abs(vehicle.speed)/100,1)*.7:0;
         const model=modelMatrix(vehicle.x,(vehicle.elevation||0)+1.5+bounce,vehicle.y,vehicle.angle,roll,Math.atan(vehicle.slope||0));
+        const spin=this.wheelAngles[j];
+        gl.uniform3fv(this.uniforms.uWheel,[Math.cos(spin),Math.sin(spin),0]);
         this._mesh(this.meshes.cars[vehicle.colorIndex === 1 ? 1 : vehicle.colorIndex === 0 ? 0 : j%2],model);
         const flame=nitroFlameModel(model,vehicle);
         if(flame){
           gl.enable(gl.BLEND);gl.depthMask(false);
+          gl.uniform1f(this.uniforms.uEffect,1);
           this._mesh(vehicle.boosting?this.meshes.flames:this.meshes.flameIdle,flame);
+          gl.uniform1f(this.uniforms.uEffect,0);
           gl.depthMask(true);gl.disable(gl.BLEND);
         }
       }

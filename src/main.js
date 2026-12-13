@@ -244,7 +244,11 @@ function updateRaceNotices() {
   }
 }
 function resize() {
-  const ratio = Math.min(window.devicePixelRatio || 1, 2);
+  // Smooth thin rails and body highlights on standard-density screens.
+  // Bound the extra work to 2.4 MP and leave native Retina rendering alone.
+  const pixels = Math.max(1,canvas.clientWidth*canvas.clientHeight);
+  const sampling = Math.min(1.5, Math.sqrt(2400000/pixels));
+  const ratio = Math.min(2, Math.max(window.devicePixelRatio || 1, sampling));
   const width = Math.round(canvas.clientWidth * ratio), height = Math.round(canvas.clientHeight * ratio);
   if (canvas.width !== width || canvas.height !== height) { canvas.width = width; canvas.height = height; }
   if (hud.width !== width || hud.height !== height) { hud.width = width; hud.height = height; }
